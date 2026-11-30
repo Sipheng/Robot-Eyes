@@ -922,431 +922,592 @@
             return (1 - amt) * start + amt * end;
         }
 
-        // Draw Eyebrows Overlay Engine with Sync & Animation Modes
-        function drawEyebrows(lx, rx, y) {
-            if (!state.showBrows) return;
-
+        // Draw Individual Eye Function
+        function drawEye(x, y, eyeGeom, isLeft) {
             ctx.save();
+            ctx.translate(x, y);
+
+            const tilt = (eyeGeom.tilt || 0) * (isLeft ? 1 : -1);
+            ctx.rotate(tilt);
+
+            const w = eyeGeom.width * state.scale;
+            const h = eyeGeom.height * state.scale;
+
+            // Apply Blink Scale Offset
+            const blinkFactor = 1 - state.blinkProgress;
+            const currentH = Math.max(2, h * blinkFactor);
+
             ctx.fillStyle = state.color;
             ctx.strokeStyle = state.color;
             ctx.shadowColor = state.color;
-            ctx.shadowBlur = state.glowRadius * 0.6;
-            ctx.lineCap = 'round';
+            ctx.shadowBlur = state.glowRadius;
 
-            // Animation Mode Offset calculations
-            let animOffsetY = 0;
-            let animTilt = 0;
-
-            if (state.browAnimMode === 'breathing') {
-                animOffsetY = Math.sin(state.time * 0.05) * 5;
-            } else if (state.browAnimMode === 'twitch' && Math.random() > 0.92) {
-                animOffsetY = (Math.random() - 0.5) * 8;
-            } else if (state.browAnimMode === 'wiggle') {
-                animTilt = Math.sin(state.time * 0.1) * 0.15;
-            }
-
-            const browY = y + (state.browOffsetY + animOffsetY) * state.scale;
-            const len = state.browLength * state.scale;
-            const thick = state.browThickness * state.scale;
-
-            // Expressive Mood Sync Adjustment
-            let moodTilt = 0;
-            if (state.browMoodSync) {
-                if (state.currentMood === 'angry' || state.currentMood === 'furious') moodTilt = 0.35;
-                else if (state.currentMood === 'sad' || state.currentMood === 'crying') moodTilt = -0.3;
-                else if (state.currentMood === 'surprised') moodTilt = -0.2;
-                else if (state.currentMood === 'skeptical') moodTilt = 0.22;
-            }
-
-            const finalTilt = state.browTilt + moodTilt + animTilt;
-
-            if (state.browStyle === 'monobrow') {
-                ctx.lineWidth = thick;
+            // SPECIAL MODE: Offline X_X Eyes
+            if (eyeGeom.isDead) {
+                const s = w * 0.35;
+                ctx.lineWidth = 14 * state.scale;
+                ctx.lineCap = 'round';
                 ctx.beginPath();
-                ctx.moveTo(lx - len / 2, browY);
-                ctx.quadraticCurveTo((lx + rx) / 2, browY - 20 * state.scale, rx + len / 2, browY);
+                ctx.moveTo(-s, -s); ctx.lineTo(s, s);
+                ctx.moveTo(s, -s); ctx.lineTo(-s, s);
                 ctx.stroke();
                 ctx.restore();
                 return;
             }
 
-            [ { x: lx, side: -1 }, { x: rx, side: 1 } ].forEach(brow => {
-                ctx.save();
-                ctx.translate(brow.x, browY);
-                ctx.rotate(finalTilt * brow.side);
-                ctx.lineWidth = thick;
-
-                if (state.browStyle === 'classic' || state.browStyle === 'flat') {
-                    ctx.beginPath();
-                    ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
-                } else if (state.browStyle === 'angry') {
-                    ctx.beginPath();
-                    ctx.moveTo(-len / 2, -brow.side * 10 * state.scale); ctx.lineTo(len / 2, brow.side * 10 * state.scale); ctx.stroke();
-                } else if (state.browStyle === 'surprised' || state.browStyle === 'sad') {
-                    ctx.beginPath();
-                    ctx.moveTo(-len / 2, 5 * state.scale);
-                    ctx.quadraticCurveTo(0, -18 * state.scale, len / 2, 5 * state.scale);
-                    ctx.stroke();
-                } else if (state.browStyle === 'cyber') {
-                    ctx.fillRect(-len / 2, -thick / 2, len * 0.6, thick);
-                    ctx.fillRect(len * 0.2, -thick / 2, len * 0.25, thick);
-                } else if (state.browStyle === 'anime') {
-                    ctx.beginPath();
-                    ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, -thick); ctx.lineTo(len / 2, thick); ctx.closePath(); ctx.fill();
-                }
-
+            // SPECIAL MODE: Loading / Processing Ring
+            if (eyeGeom.isLoading) {
+                ctx.lineWidth = 10 * state.scale;
+                ctx.beginPath();
+                ctx.arc(0, 0, w * 0.4, state.time * 0.1, state.time * 0.1 + Math.PI * 1.5);
+                ctx.stroke();
                 ctx.restore();
-            });
+                return;
+            }
 
-            ctx.restore();
-        }
+            // SPECIAL MODE: Heart Eyes
+            if (eyeGeom.isHeart) {
+                const heartScale = (w / 120) * blinkFactor;
+                ctx.scale(heartScale, heartScale);
+                ctx.beginPath();
+                ctx.moveTo(0, 20);
+                ctx.bezierCurveTo(-50, -30, -50, -70, 0, -50);
+                ctx.bezierCurveTo(50, -70, 50, -30, 0, 20);
+                ctx.fill();
+                ctx.restore();
+                return;
+            }
 
-        // Draw Glasses Engine with Scale, Tilt & Animation FX
-        function drawGlasses(lx, rx, y) {
-            if (!state.showGlasses) return;
+            // SPECIAL MODE: Hypnotized Spiral
+            if (eyeGeom.isSpiral) {
+                const rMax = (w / 2) * blinkFactor;
+                ctx.lineWidth = 6 * state.scale;
+                ctx.beginPath();
+                for (let a = 0; a < Math.PI * 8; a += 0.1) {
+                    const r = (a / (Math.PI * 8)) * rMax;
+                    const spiralAngle = a + state.time * 0.1 * (isLeft ? 1 : -1);
+                    const px = Math.cos(spiralAngle) * r;
+                    const py = Math.sin(spiralAngle) * r;
+                    if (a === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+                ctx.restore();
+                return;
+            }
 
+            // SPECIAL MODE: Matrix Code Stream
+            if (eyeGeom.isMatrix) {
+                ctx.font = `${Math.floor(14 * state.scale)}px monospace`;
+                ctx.fillStyle = state.color;
+                const cols = 4;
+                const rows = 5;
+                const glyphs = ['0', '1', 'X', 'Y', 'A', '7', '8', '3', '%', '#'];
+                for (let r = -rows; r <= rows; r++) {
+                    for (let c = -cols; c <= cols; c++) {
+                        const glyph = glyphs[(Math.abs(r + c) + Math.floor(state.time * 0.2)) % glyphs.length];
+                        ctx.fillText(glyph, c * 14 * state.scale, r * 14 * state.scale);
+                    }
+                }
+                ctx.restore();
+                return;
+            }
+
+            // STANDARD ANKI / VECTOR CAPSULE EYE MORPH
+        const r = Math.min(eyeGeom.radius * state.scale, w / 2, currentH / 2);
+        ctx.beginPath();
+        ctx.roundRect(-w / 2, -currentH / 2, w, currentH, r);
+        ctx.fill();
+
+        // Eyelid Squint Masks (Top & Bottom Cut)
+        if ((eyeGeom.topCut || eyeGeom.bottomCut) && blinkFactor > 0.2) {
             ctx.save();
-            const centerEyeX = (lx + rx) / 2;
-            const eyeDist = (rx - lx);
+            ctx.fillStyle = '#000000';
+            ctx.shadowBlur = 0;
 
-            // Glasses Animation FX Logic
-            let animScale = 1.0;
-            let animY = 0;
-            let animGlintX = 0;
-            let drawColor = state.glassesColor;
-
-            if (state.glassesAnimMode === 'float') {
-                animY = Math.sin(state.time * 0.06) * 8;
-            } else if (state.glassesAnimMode === 'pulse') {
-                animScale = 1.0 + Math.sin(state.time * 0.08) * 0.08;
-            } else if (state.glassesAnimMode === 'glitch' && Math.random() > 0.8) {
-                animY = (Math.random() - 0.5) * 10;
-            } else if (state.glassesAnimMode === 'glint') {
-                animGlintX = (Math.sin(state.time * 0.05) * 1.5);
-            } else if (state.glassesAnimMode === 'chroma') {
-                drawColor = `hsl(${(state.time * 2) % 360}, 100%, 50%)`;
+            // Top Eyelid Cut
+            if (eyeGeom.topCut > 0) {
+                const topCutH = currentH * eyeGeom.topCut;
+                ctx.fillRect(-w / 2 - 10, -currentH / 2 - 5, w + 20, topCutH + 5);
             }
 
-            const glassY = y + (state.glassesOffsetY + animY) * state.scale;
-            const overallScale = state.scale * state.glassesScale * animScale;
-            const tiltRad = (state.glassesTilt * Math.PI) / 180;
-
-            ctx.translate(centerEyeX, glassY);
-            ctx.rotate(tiltRad);
-
-            ctx.strokeStyle = drawColor;
-            ctx.fillStyle = drawColor;
-            ctx.lineWidth = state.glassesThickness * overallScale;
-            ctx.shadowColor = drawColor;
-            ctx.shadowBlur = state.glowRadius * 0.5;
-
-            const relLx = lx - centerEyeX;
-            const relRx = rx - centerEyeX;
-
-            // CYBERPUNK VISOR
-            if (state.glassesStyle === 'cyber-visor') {
-                const visorW = (eyeDist + 180) * overallScale;
-                const visorH = 65 * overallScale;
-
-                ctx.fillStyle = drawColor;
-                ctx.globalAlpha = state.lensOpacity;
-                ctx.beginPath();
-                ctx.roundRect(-visorW / 2, -visorH / 2, visorW, visorH, 8 * overallScale);
-                ctx.fill();
-
-                ctx.globalAlpha = 1.0;
-                ctx.stroke();
-
-                ctx.fillStyle = '#ffffff';
-                ctx.fillRect(-visorW / 2 + 10, -2, visorW - 20, 4);
-                ctx.restore();
-                return;
-            }
-
-            // RETRO PIXEL SHADES
-            if (state.glassesStyle === 'pixel') {
-                const pw = 14 * overallScale;
-                ctx.fillStyle = '#000000';
-                ctx.strokeStyle = '#ffffff';
-                ctx.lineWidth = 2;
-
-                const startX = -(pw * 14) / 2;
-                const pixelMap = [
-                    "11111111111111",
-                    "10000110000110",
-                    "01001001001000",
-                    "00110000110000"
-                ];
-
-                pixelMap.forEach((row, rIdx) => {
-                    for (let cIdx = 0; cIdx < row.length; cIdx++) {
-                        if (row[cIdx] === '1') {
-                            ctx.fillRect(startX + cIdx * pw, -20 * overallScale + rIdx * pw, pw, pw);
-                        }
-                    }
-                });
-                ctx.restore();
-                return;
-            }
-
-            // VR HEADSET GOGGLES
-            if (state.glassesStyle === 'vr') {
-                const vrW = (eyeDist + 160) * overallScale;
-                const vrH = 100 * overallScale;
-
-                ctx.fillStyle = '#0f172a';
-                ctx.globalAlpha = 0.9;
-                ctx.beginPath();
-                ctx.roundRect(-vrW / 2, -vrH / 2, vrW, vrH, 20 * overallScale);
-                ctx.fill();
-                ctx.stroke();
-
-                ctx.globalAlpha = 1.0;
-                ctx.fillStyle = drawColor;
-                ctx.beginPath();
-                ctx.arc(-vrW / 2 + 25, 0, 6, 0, Math.PI * 2);
-                ctx.arc(vrW / 2 - 25, 0, 6, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
-                return;
-            }
-
-            // DUAL LENS EYEWEAR
-            const lensRadius = 65 * overallScale;
-
-            [ { x: relLx, side: 'left' }, { x: relRx, side: 'right' } ].forEach(lens => {
-                if (state.glassesStyle === 'monocle' && lens.side === 'left') return;
-
-                ctx.save();
-                ctx.translate(lens.x, 0);
-
-                ctx.fillStyle = drawColor;
-                ctx.globalAlpha = state.lensOpacity;
-
-                ctx.beginPath();
-                if (state.glassesStyle === 'round' || state.glassesStyle === 'monocle') {
-                    ctx.arc(0, 0, lensRadius, 0, Math.PI * 2);
-                } else if (state.glassesStyle === 'rectangular' || state.glassesStyle === 'hipster') {
-                    ctx.roundRect(-lensRadius * 1.1, -lensRadius * 0.85, lensRadius * 2.2, lensRadius * 1.7, 12 * overallScale);
-                } else if (state.glassesStyle === 'aviator') {
-                    ctx.moveTo(-lensRadius, -lensRadius * 0.6);
-                    ctx.lineTo(lensRadius, -lensRadius * 0.6);
-                    ctx.quadraticCurveTo(lensRadius, lensRadius * 0.9, 0, lensRadius * 1.1);
-                    ctx.quadraticCurveTo(-lensRadius, lensRadius * 0.9, -lensRadius, -lensRadius * 0.6);
-                } else if (state.glassesStyle === 'cateye') {
-                    ctx.moveTo(-lensRadius, 0);
-                    ctx.quadraticCurveTo(-lensRadius, -lensRadius * 1.3, lensRadius * 1.3, -lensRadius * 1.2);
-                    ctx.quadraticCurveTo(lensRadius, lensRadius, 0, lensRadius);
-                    ctx.quadraticCurveTo(-lensRadius, lensRadius, -lensRadius, 0);
-                }
-                ctx.fill();
-
-                ctx.globalAlpha = 1.0;
-                ctx.stroke();
-
-                if (state.glassesSheen) {
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
-                    ctx.lineWidth = 3 * overallScale;
-                    ctx.beginPath();
-                    const sweepX = animGlintX * lensRadius;
-                    ctx.moveTo(-lensRadius * 0.5 + sweepX, -lensRadius * 0.5);
-                    ctx.lineTo(lensRadius * 0.2 + sweepX, -lensRadius * 0.5);
-                    ctx.stroke();
-                }
-
-                ctx.restore();
-            });
-
-            // Bridge & Side Temples
-            ctx.globalAlpha = 1.0;
-            ctx.strokeStyle = drawColor;
-            ctx.lineWidth = state.glassesThickness * overallScale;
-
-            if (state.glassesStyle !== 'monocle') {
-                ctx.beginPath();
-                ctx.moveTo(relLx + lensRadius * 0.8, -5);
-                ctx.quadraticCurveTo(0, -20 * overallScale, relRx - lensRadius * 0.8, -5);
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(relLx - lensRadius * 0.9, -5);
-                ctx.lineTo(relLx - lensRadius * 1.6, -15);
-                ctx.moveTo(relRx + lensRadius * 0.9, -5);
-                ctx.lineTo(relRx + lensRadius * 1.6, -15);
-                ctx.stroke();
+            // Bottom Eyelid Cut
+            if (eyeGeom.bottomCut > 0) {
+                const botCutH = currentH * eyeGeom.bottomCut;
+                ctx.fillRect(-w / 2 - 10, currentH / 2 - botCutH, w + 20, botCutH + 5);
             }
 
             ctx.restore();
         }
 
-        // Main Render Cycle
-        function render() {
-            state.time += 1;
-            processAutoPlaylist();
+        ctx.restore();
+    }
 
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+    // Draw Eyebrows Overlay Engine with Sync & Animation Modes
+    function drawEyebrows(lx, rx, centerY) {
+        if (!state.showBrows) return;
 
-            const centerX = canvas.width / 2;
-            const centerY = canvas.height / 2;
+        ctx.save();
+        ctx.fillStyle = state.color;
+        ctx.strokeStyle = state.color;
+        ctx.shadowColor = state.color;
+        ctx.shadowBlur = state.glowRadius * 0.7;
+        ctx.lineWidth = state.browThickness;
+        ctx.lineCap = 'round';
 
-            state.currentLookX = lerp(state.currentLookX, state.targetLookX, 0.08);
-            state.currentLookY = lerp(state.currentLookY, state.targetLookY, 0.08);
+        // Calculate dynamic eyebrow tilts & offsets based on mood sync & animations
+        let baseTilt = parseFloat(state.browTilt);
+        let leftTilt = baseTilt;
+        let rightTilt = -baseTilt;
+        let leftYOffset = 0;
+        let rightYOffset = 0;
 
-            let extraOffsetX = 0;
-            let extraOffsetY = 0;
-            if (state.currentMood === 'searching') {
-                extraOffsetX = Math.sin(state.time * 0.05) * 80;
-                extraOffsetY = Math.cos(state.time * 0.03) * 30;
-            } else if (state.currentMood === 'glitch') {
-                if (Math.random() > 0.8) {
-                    state.glitchOffset.x = (Math.random() - 0.5) * 30;
-                    state.glitchOffset.y = (Math.random() - 0.5) * 20;
+        // Mood Sync Reactivity
+        if (state.browMoodSync) {
+            const moodTidbits = {
+                angry: { tilt: 0.35, y: 5 },
+                furious: { tilt: 0.5, y: 10 },
+                sad: { tilt: -0.3, y: -5 },
+                crying: { tilt: -0.4, y: -8 },
+                surprised: { tilt: -0.2, y: -25 },
+                scared: { tilt: -0.25, y: -15 },
+                skeptical: { leftTilt: 0.3, rightTilt: -0.3, leftY: 10, rightY: -15 },
+                curious: { leftTilt: -0.2, rightTilt: 0.3, leftY: -15, rightY: 5 },
+                smug: { leftTilt: 0.2, rightTilt: 0.1, leftY: -5, rightY: -15 },
+                evil: { tilt: 0.4, y: 8 }
+            };
+            const syncData = moodTidbits[state.currentMood];
+            if (syncData) {
+                if (syncData.tilt !== undefined) {
+                    leftTilt += syncData.tilt;
+                    rightTilt -= syncData.tilt;
                 }
-                extraOffsetX = state.glitchOffset.x;
-                extraOffsetY = state.glitchOffset.y;
-            }
-
-            // Auto Blink Logic
-            const now = Date.now();
-            if (state.autoBlink && !state.isBlinking) {
-                if (now - state.lastBlinkTime > state.nextBlinkInterval) {
-                    state.isBlinking = true;
-                    state.blinkProgress = 0;
-                    state.lastBlinkTime = now;
-                    state.nextBlinkInterval = 2000 + Math.random() * 4000;
+                if (syncData.leftTilt !== undefined) leftTilt += syncData.leftTilt;
+                if (syncData.rightTilt !== undefined) rightTilt += syncData.rightTilt;
+                if (syncData.y !== undefined) {
+                    leftYOffset += syncData.y;
+                    rightYOffset += syncData.y;
                 }
+                if (syncData.leftY !== undefined) leftYOffset += syncData.leftY;
+                if (syncData.rightY !== undefined) rightYOffset += syncData.rightY;
             }
-
-            if (state.isBlinking) {
-                state.blinkProgress += 0.18;
-                if (state.blinkProgress >= 1) {
-                    state.blinkProgress = 1;
-                    state.isBlinking = false;
-                }
-            } else if (state.blinkProgress > 0) {
-                state.blinkProgress -= 0.18;
-                if (state.blinkProgress < 0) state.blinkProgress = 0;
-            }
-
-            // Smooth Interpolation of Eye Morph Geometry
-            const keys = ['width', 'height', 'radius', 'topCut', 'bottomCut', 'tilt'];
-            ['left', 'right'].forEach(side => {
-                keys.forEach(k => {
-                    if (targetEyeGeometry[side][k] !== undefined) {
-                        currentEyeGeometry[side][k] = lerp(
-                            currentEyeGeometry[side][k] || 0,
-                            targetEyeGeometry[side][k],
-                            0.12
-                        );
-                    }
-                });
-                currentEyeGeometry[side].isHeart = targetEyeGeometry[side].isHeart;
-                currentEyeGeometry[side].isSpiral = targetEyeGeometry[side].isSpiral;
-                currentEyeGeometry[side].isMatrix = targetEyeGeometry[side].isMatrix;
-                currentEyeGeometry[side].isLoading = targetEyeGeometry[side].isLoading;
-                currentEyeGeometry[side].isDead = targetEyeGeometry[side].isDead;
-            });
-
-            const halfGap = (state.eyeGap * state.scale) / 2;
-            const leftEyeX = centerX - halfGap + state.currentLookX + extraOffsetX;
-            const rightEyeX = centerX + halfGap + state.currentLookX + extraOffsetX;
-            const eyesY = centerY + state.currentLookY + extraOffsetY;
-
-            drawEye(leftEyeX, eyesY, currentEyeGeometry.left, true);
-            drawEye(rightEyeX, eyesY, currentEyeGeometry.right, false);
-
-            drawEyebrows(leftEyeX, rightEyeX, eyesY);
-            drawGlasses(leftEyeX, rightEyeX, eyesY);
-
-            requestAnimationFrame(render);
         }
 
-        // Bind Control Events for Eyebrows & Glasses Scale
-        document.getElementById('toggle-brows').addEventListener('change', (e) => state.showBrows = e.target.checked);
-        document.getElementById('slider-brow-y').addEventListener('input', (e) => {
-            state.browOffsetY = parseInt(e.target.value);
-            document.getElementById('val-brow-y').innerText = `${state.browOffsetY}px`;
-        });
-        document.getElementById('slider-brow-tilt').addEventListener('input', (e) => {
-            state.browTilt = parseFloat(e.target.value);
-            document.getElementById('val-brow-tilt').innerText = state.browTilt.toFixed(2);
-        });
-        document.getElementById('slider-brow-thick').addEventListener('input', (e) => {
-            state.browThickness = parseInt(e.target.value);
-            document.getElementById('val-brow-thick').innerText = `${state.browThickness}px`;
-        });
-        document.getElementById('slider-brow-len').addEventListener('input', (e) => {
-            state.browLength = parseInt(e.target.value);
-            document.getElementById('val-brow-len').innerText = `${state.browLength}px`;
-        });
-        document.getElementById('toggle-brow-mood-sync').addEventListener('change', (e) => state.browMoodSync = e.target.checked);
+        // Eyebrow Animation Modes
+        if (state.browAnimMode === 'breathing') {
+            const wave = Math.sin(state.time * 0.05) * 6;
+            leftYOffset += wave;
+            rightYOffset += wave;
+        } else if (state.browAnimMode === 'twitch') {
+            if (Math.random() < 0.05) {
+                leftYOffset += (Math.random() - 0.5) * 8;
+                rightYOffset += (Math.random() - 0.5) * 8;
+            }
+        } else if (state.browAnimMode === 'wiggle') {
+            leftYOffset += Math.sin(state.time * 0.08) * 8;
+            rightYOffset += Math.cos(state.time * 0.08) * 8;
+        }
 
-        // Bind Glasses Scale & Sliders
-        document.getElementById('toggle-glasses').addEventListener('change', (e) => state.showGlasses = e.target.checked);
-        document.getElementById('slider-glasses-scale').addEventListener('input', (e) => {
-            state.glassesScale = parseFloat(e.target.value);
-            document.getElementById('val-glasses-scale').innerText = `${state.glassesScale.toFixed(2)}x`;
-        });
-        document.getElementById('slider-glasses-tilt').addEventListener('input', (e) => {
-            state.glassesTilt = parseInt(e.target.value);
-            document.getElementById('val-glasses-tilt').innerText = `${state.glassesTilt}°`;
-        });
-        document.getElementById('slider-lens-opacity').addEventListener('input', (e) => {
-            state.lensOpacity = parseFloat(e.target.value);
-            document.getElementById('val-lens-opacity').innerText = `${Math.round(state.lensOpacity * 100)}%`;
-        });
-        document.getElementById('slider-glasses-thick').addEventListener('input', (e) => {
-            state.glassesThickness = parseInt(e.target.value);
-            document.getElementById('val-glasses-thick').innerText = `${state.glassesThickness}px`;
-        });
-        document.getElementById('slider-glasses-y').addEventListener('input', (e) => {
-            state.glassesOffsetY = parseInt(e.target.value);
-            document.getElementById('val-glasses-y').innerText = `${state.glassesOffsetY}px`;
-        });
-        document.getElementById('toggle-glasses-sheen').addEventListener('change', (e) => state.glassesSheen = e.target.checked);
+        const len = state.browLength * state.scale;
+        const browY = centerY + state.browOffsetY * state.scale;
 
-        document.getElementById('slider-scale').addEventListener('input', (e) => {
-            state.scale = parseFloat(e.target.value);
-            document.getElementById('val-eye-size').innerText = `${state.scale.toFixed(2)}x`;
-        });
+        // Draw Left Eyebrow
+        ctx.save();
+        ctx.translate(lx, browY + leftYOffset);
+        ctx.rotate(leftTilt);
+        renderEyebrowStyle(len, state.browStyle, true);
+        ctx.restore();
 
-        document.getElementById('slider-gap').addEventListener('input', (e) => {
-            state.eyeGap = parseInt(e.target.value);
-            document.getElementById('val-eye-gap').innerText = `${state.eyeGap}px`;
-        });
+        // Draw Right Eyebrow
+        ctx.save();
+        ctx.translate(rx, browY + rightYOffset);
+        ctx.rotate(rightTilt);
+        renderEyebrowStyle(len, state.browStyle, false);
+        ctx.restore();
 
-        document.getElementById('slider-glow').addEventListener('input', (e) => {
-            state.glowRadius = parseInt(e.target.value);
-            document.getElementById('val-glow').innerText = `${state.glowRadius}px`;
-        });
+        ctx.restore();
+    }
 
-        document.getElementById('toggle-autoblink').addEventListener('change', (e) => state.autoBlink = e.target.checked);
-        document.getElementById('toggle-tracking').addEventListener('change', (e) => {
-            state.mouseTracking = e.target.checked;
-            if (!e.target.checked) {
-                state.targetLookX = 0; state.targetLookY = 0;
+    // Render Eyebrow Path Shapes
+    function renderEyebrowStyle(len, style, isLeft) {
+        ctx.beginPath();
+        if (style === 'monobrow') {
+            ctx.moveTo(isLeft ? -len * 0.2 : -len * 0.8, 0);
+            ctx.lineTo(isLeft ? len * 0.8 : len * 0.2, 0);
+        } else if (style === 'flat') {
+            ctx.moveTo(-len / 2, 0);
+            ctx.lineTo(len / 2, 0);
+        } else if (style === 'angry') {
+            ctx.moveTo(-len / 2, -len * 0.15);
+            ctx.lineTo(len / 2, len * 0.15);
+        } else if (style === 'surprised') {
+            ctx.quadraticCurveTo(0, -len * 0.35, len / 2, 0);
+            ctx.moveTo(-len / 2, 0);
+            ctx.quadraticCurveTo(0, -len * 0.35, len / 2, 0);
+        } else if (style === 'sad') {
+            ctx.moveTo(-len / 2, len * 0.15);
+            ctx.lineTo(len / 2, -len * 0.15);
+        } else if (style === 'cyber') {
+            const seg = len / 3;
+            ctx.moveTo(-len / 2, 0);
+            ctx.lineTo(-len / 2 + seg, 0);
+            ctx.moveTo(-len / 2 + seg * 1.3, 0);
+            ctx.lineTo(len / 2, 0);
+        } else if (style === 'anime') {
+            ctx.moveTo(-len / 2, -5);
+            ctx.lineTo(len / 2, 5);
+        } else {
+            // Classic Rounded
+            ctx.quadraticCurveTo(0, -len * 0.15, len / 2, 0);
+            ctx.moveTo(-len / 2, 0);
+            ctx.quadraticCurveTo(0, -len * 0.15, len / 2, 0);
+        }
+        ctx.stroke();
+    }
+
+    // Draw Glasses Overlay Engine
+    function drawGlasses(lx, rx, centerY) {
+        if (!state.showGlasses) return;
+
+        ctx.save();
+
+        let animY = 0;
+        let animScale = 1.0;
+        let animTilt = 0;
+        let frameColor = state.glassesColor;
+
+        // Glasses Animation FX Engine
+        if (state.glassesAnimMode === 'float') {
+            animY = Math.sin(state.time * 0.05) * 8;
+        } else if (state.glassesAnimMode === 'pulse') {
+            animScale = 1.0 + Math.sin(state.time * 0.08) * 0.06;
+        } else if (state.glassesAnimMode === 'glitch') {
+            if (Math.random() < 0.1) {
+                animY = (Math.random() - 0.5) * 10;
+                animTilt = (Math.random() - 0.5) * 0.1;
+            }
+        } else if (state.glassesAnimMode === 'chroma') {
+            const hue = (state.time * 2) % 360;
+            frameColor = `hsl(${hue}, 100%, 60%)`;
+        }
+
+        const centerGlassesX = (lx + rx) / 2;
+        const centerGlassesY = centerY + state.glassesOffsetY * state.scale + animY;
+        const totalScale = state.glassesScale * animScale;
+        const userTiltRad = (parseFloat(state.glassesTilt) * Math.PI) / 180;
+
+        ctx.translate(centerGlassesX, centerGlassesY);
+        ctx.rotate(userTiltRad + animTilt);
+
+        ctx.strokeStyle = frameColor;
+        ctx.fillStyle = frameColor;
+        ctx.lineWidth = state.glassesThickness;
+        ctx.shadowColor = frameColor;
+        ctx.shadowBlur = state.glowRadius * 0.6;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+
+        const span = Math.abs(rx - lx);
+        const glassW = (span * 0.52) * totalScale;
+        const glassH = glassW * 0.75;
+        const halfGap = (span * 0.45);
+
+        // Draw Left & Right Lenses with Tint Fill
+        const drawLensBackground = (cx) => {
+            if (state.lensOpacity > 0) {
+                ctx.save();
+                ctx.fillStyle = frameColor;
+                ctx.globalAlpha = state.lensOpacity;
+                ctx.beginPath();
+                ctx.ellipse(cx, 0, glassW / 2, glassH / 2, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        };
+
+        drawLensBackground(-halfGap);
+        drawLensBackground(halfGap);
+
+        // Glasses Frames Pathing
+        if (state.glassesStyle === 'round') {
+            ctx.beginPath();
+            ctx.arc(-halfGap, 0, glassW / 2, 0, Math.PI * 2);
+            ctx.arc(halfGap, 0, glassW / 2, 0, Math.PI * 2);
+            ctx.moveTo(-halfGap + glassW / 2, 0);
+            ctx.lineTo(halfGap - glassW / 2, 0);
+            ctx.stroke();
+        } else if (state.glassesStyle === 'rectangular') {
+            ctx.beginPath();
+            ctx.roundRect(-halfGap - glassW / 2, -glassH / 2, glassW, glassH, 10);
+            ctx.roundRect(halfGap - glassW / 2, -glassH / 2, glassW, glassH, 10);
+            ctx.moveTo(-halfGap + glassW / 2, 0);
+            ctx.lineTo(halfGap - glassW / 2, 0);
+            ctx.stroke();
+        } else if (state.glassesStyle === 'aviator') {
+            ctx.beginPath();
+            // Left Aviator
+            ctx.moveTo(-halfGap - glassW / 2, -glassH * 0.4);
+            ctx.lineTo(-halfGap + glassW / 2, -glassH * 0.4);
+            ctx.quadraticCurveTo(-halfGap + glassW / 2, glassH * 0.5, -halfGap, glassH * 0.55);
+            ctx.quadraticCurveTo(-halfGap - glassW / 2, glassH * 0.5, -halfGap - glassW / 2, -glassH * 0.4);
+            // Right Aviator
+            ctx.moveTo(halfGap - glassW / 2, -glassH * 0.4);
+            ctx.lineTo(halfGap + glassW / 2, -glassH * 0.4);
+            ctx.quadraticCurveTo(halfGap + glassW / 2, glassH * 0.5, halfGap, glassH * 0.55);
+            ctx.quadraticCurveTo(halfGap - glassW / 2, glassH * 0.5, halfGap - glassW / 2, -glassH * 0.4);
+            // Double Bridge
+            ctx.moveTo(-halfGap + glassW * 0.4, -glassH * 0.3);
+            ctx.lineTo(halfGap - glassW * 0.4, -glassH * 0.3);
+            ctx.moveTo(-halfGap + glassW * 0.4, -glassH * 0.1);
+            ctx.lineTo(halfGap - glassW * 0.4, -glassH * 0.1);
+            ctx.stroke();
+        } else if (state.glassesStyle === 'cyber-visor') {
+            const visorW = span * 1.25 * totalScale;
+            const visorH = glassH * 0.9;
+            ctx.beginPath();
+            ctx.roundRect(-visorW / 2, -visorH / 2, visorW, visorH, 8);
+            ctx.stroke();
+            if (state.lensOpacity > 0) {
+                ctx.save();
+                ctx.fillStyle = frameColor;
+                ctx.globalAlpha = state.lensOpacity * 1.2;
+                ctx.fillRect(-visorW / 2, -visorH / 2, visorW, visorH);
+                ctx.restore();
+            }
+        } else if (state.glassesStyle === 'pixel') {
+            ctx.lineWidth = 8;
+            const pw = glassW * 0.9;
+            const ph = glassH * 0.7;
+            ctx.strokeRect(-halfGap - pw / 2, -ph / 2, pw, ph);
+            ctx.strokeRect(halfGap - pw / 2, -ph / 2, pw, ph);
+            ctx.beginPath();
+            ctx.moveTo(-halfGap + pw / 2, 0);
+            ctx.lineTo(halfGap - pw / 2, 0);
+            ctx.stroke();
+        } else if (state.glassesStyle === 'monocle') {
+            ctx.beginPath();
+            ctx.arc(halfGap, 0, glassW / 2, 0, Math.PI * 2);
+            ctx.moveTo(halfGap + glassW / 2, 0);
+            ctx.quadraticCurveTo(halfGap + glassW * 0.8, glassH * 1.2, halfGap + glassW * 0.5, glassH * 1.5);
+            ctx.stroke();
+        } else {
+            // Default Round Fallback
+            ctx.beginPath();
+            ctx.arc(-halfGap, 0, glassW / 2, 0, Math.PI * 2);
+            ctx.arc(halfGap, 0, glassW / 2, 0, Math.PI * 2);
+            ctx.moveTo(-halfGap + glassW / 2, 0);
+            ctx.lineTo(halfGap - glassW / 2, 0);
+            ctx.stroke();
+        }
+
+        // Lens Glare Sheen Sweep Effect
+        if (state.glassesSheen) {
+            ctx.save();
+            ctx.strokeStyle = '#ffffff';
+            ctx.globalAlpha = 0.5;
+            ctx.lineWidth = 3;
+
+            let sweepOffset = 0;
+            if (state.glassesAnimMode === 'glint') {
+                sweepOffset = Math.sin(state.time * 0.06) * glassW * 0.6;
+            }
+
+            const drawGlint = (cx) => {
+                ctx.beginPath();
+                ctx.moveTo(cx - glassW * 0.2 + sweepOffset, -glassH * 0.3);
+                ctx.lineTo(cx + glassW * 0.1 + sweepOffset, glassH * 0.3);
+                ctx.stroke();
+            };
+
+            drawGlint(-halfGap);
+            drawGlint(halfGap);
+            ctx.restore();
+        }
+
+        ctx.restore();
+    }
+
+    // MAIN RENDER ANIMATION LOOP
+    function render() {
+        state.time += 1;
+
+        // Clear Canvas Screen
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Smooth Interpolation (LERP) for Smooth Transitions
+        const lerpSpeed = state.transitionStyle === 'instant' ? 1.0 : 0.12;
+
+        state.currentLookX = lerp(state.currentLookX, state.targetLookX, 0.08);
+        state.currentLookY = lerp(state.currentLookY, state.targetLookY, 0.08);
+
+        // LERP Left & Right Eye Morph Geometry
+        ['left', 'right'].forEach(side => {
+            const curr = currentEyeGeometry[side];
+            const targ = targetEyeGeometry[side];
+            for (let prop in targ) {
+                if (typeof targ[prop] === 'number') {
+                    curr[prop] = lerp(curr[prop], targ[prop], lerpSpeed);
+                } else {
+                    curr[prop] = targ[prop];
+                }
             }
         });
 
-        // Fullscreen Toggle
-        document.getElementById('btn-fullscreen').addEventListener('click', () => {
-            const main = document.querySelector('main');
-            if (!document.fullscreenElement) main.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
-            else document.exitFullscreen();
-        });
+        // Natural Auto-Blink Logic Engine
+        const now = Date.now();
+        if (state.autoBlink && !state.isBlinking) {
+            if (now - state.lastBlinkTime > state.nextBlinkInterval) {
+                triggerSingleBlink();
+                state.lastBlinkTime = now;
+                state.nextBlinkInterval = 2500 + Math.random() * 4000;
+            }
+        }
 
-        // GitHub Modal Guide Controls
-        const modal = document.getElementById('github-modal');
-        document.getElementById('btn-github-guide').addEventListener('click', () => modal.classList.remove('opacity-0', 'pointer-events-none'));
-        document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('opacity-0', 'pointer-events-none'));
-        document.getElementById('btn-close-guide').addEventListener('click', () => modal.classList.add('opacity-0', 'pointer-events-none'));
+        if (state.isBlinking) {
+            state.blinkProgress += 0.15;
+            if (state.blinkProgress >= 1) {
+                state.blinkProgress = 1;
+                state.isBlinking = false;
+            }
+        } else if (state.blinkProgress > 0) {
+            state.blinkProgress -= 0.15;
+            if (state.blinkProgress < 0) state.blinkProgress = 0;
+        }
 
-        // Start render loop on window load
-        window.onload = function() {
-            setMood('neutral');
-            render();
-        };
+        // Glitch Offset Calculation
+        if (state.currentMood === 'glitch' && Math.random() < 0.25) {
+            state.glitchOffset.x = (Math.random() - 0.5) * 35;
+            state.glitchOffset.y = (Math.random() - 0.5) * 20;
+        } else {
+            state.glitchOffset.x = 0;
+            state.glitchOffset.y = 0;
+        }
+
+        // Center Eye Base Coordinates
+        const centerX = canvas.width / 2 + state.currentLookX + state.glitchOffset.x;
+        const centerY = canvas.height / 2 + state.currentLookY + state.glitchOffset.y;
+        const gap = (state.eyeGap * state.scale) / 2;
+
+        const leftEyeX = centerX - gap;
+        const rightEyeX = centerX + gap;
+
+        // Render Eyes
+        drawEye(leftEyeX, centerY, currentEyeGeometry.left, true);
+        drawEye(rightEyeX, centerY, currentEyeGeometry.right, false);
+
+        // Render Eyebrows Overlay
+        drawEyebrows(leftEyeX, rightEyeX, centerY);
+
+        // Render Glasses Overlay
+        drawGlasses(leftEyeX, rightEyeX, centerY);
+
+        // Process Scheduled Playlist Transitions
+        processAutoPlaylist();
+
+        requestAnimationFrame(render);
+    }
+
+    // SLIDER & INPUT EVENT BINDINGS
+    document.getElementById('slider-scale').addEventListener('input', (e) => {
+        state.scale = parseFloat(e.target.value);
+        document.getElementById('val-eye-size').innerText = `${state.scale.toFixed(2)}x`;
+    });
+
+    document.getElementById('slider-gap').addEventListener('input', (e) => {
+        state.eyeGap = parseInt(e.target.value);
+        document.getElementById('val-eye-gap').innerText = `${state.eyeGap}px`;
+    });
+
+    document.getElementById('slider-glow').addEventListener('input', (e) => {
+        state.glowRadius = parseInt(e.target.value);
+        document.getElementById('val-glow').innerText = `${state.glowRadius}px`;
+    });
+
+    document.getElementById('toggle-autoblink').addEventListener('change', (e) => {
+        state.autoBlink = e.target.checked;
+    });
+
+    document.getElementById('toggle-tracking').addEventListener('change', (e) => {
+        state.mouseTracking = e.target.checked;
+        if (!state.mouseTracking) {
+            state.targetLookX = 0;
+            state.targetLookY = 0;
+        }
+    });
+
+    // Eyebrow Controls Bindings
+    document.getElementById('toggle-brows').addEventListener('change', (e) => state.showBrows = e.target.checked);
+    document.getElementById('slider-brow-y').addEventListener('input', (e) => {
+        state.browOffsetY = parseInt(e.target.value);
+        document.getElementById('val-brow-y').innerText = `${state.browOffsetY}px`;
+    });
+    document.getElementById('slider-brow-tilt').addEventListener('input', (e) => {
+        state.browTilt = parseFloat(e.target.value);
+        document.getElementById('val-brow-tilt').innerText = state.browTilt.toFixed(2);
+    });
+    document.getElementById('slider-brow-thick').addEventListener('input', (e) => {
+        state.browThickness = parseInt(e.target.value);
+        document.getElementById('val-brow-thick').innerText = `${state.browThickness}px`;
+    });
+    document.getElementById('slider-brow-len').addEventListener('input', (e) => {
+        state.browLength = parseInt(e.target.value);
+        document.getElementById('val-brow-len').innerText = `${state.browLength}px`;
+    });
+    document.getElementById('toggle-brow-mood-sync').addEventListener('change', (e) => state.browMoodSync = e.target.checked);
+
+    // Glasses Controls Bindings
+    document.getElementById('toggle-glasses').addEventListener('change', (e) => state.showGlasses = e.target.checked);
+    document.getElementById('slider-glasses-scale').addEventListener('input', (e) => {
+        state.glassesScale = parseFloat(e.target.value);
+        document.getElementById('val-glasses-scale').innerText = `${state.glassesScale.toFixed(2)}x`;
+    });
+    document.getElementById('slider-glasses-tilt').addEventListener('input', (e) => {
+        state.glassesTilt = parseInt(e.target.value);
+        document.getElementById('val-glasses-tilt').innerText = `${state.glassesTilt}°`;
+    });
+    document.getElementById('slider-lens-opacity').addEventListener('input', (e) => {
+        state.lensOpacity = parseFloat(e.target.value);
+        document.getElementById('val-lens-opacity').innerText = `${Math.round(state.lensOpacity * 100)}%`;
+    });
+    document.getElementById('slider-glasses-thick').addEventListener('input', (e) => {
+        state.glassesThickness = parseInt(e.target.value);
+        document.getElementById('val-glasses-thick').innerText = `${state.glassesThickness}px`;
+    });
+    document.getElementById('slider-glasses-y').addEventListener('input', (e) => {
+        state.glassesOffsetY = parseInt(e.target.value);
+        document.getElementById('val-glasses-y').innerText = `${state.glassesOffsetY}px`;
+    });
+    document.getElementById('toggle-glasses-sheen').addEventListener('change', (e) => state.glassesSheen = e.target.checked);
+
+    // FULLSCREEN & GITHUB MODAL HANDLERS
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+            document.documentElement.requestFullscreen().catch(() => {});
+        } else {
+            document.exitFullscreen().catch(() => {});
+        }
+    });
+
+    const modal = document.getElementById('github-modal');
+    const openModal = () => {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100');
+    };
+    const closeModal = () => {
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        modal.classList.remove('opacity-100');
+    };
+
+    document.getElementById('btn-github-guide').addEventListener('click', openModal);
+    document.getElementById('close-modal').addEventListener('click', closeModal);
+    document.getElementById('btn-close-guide').addEventListener('click', closeModal);
+
+    // INITIALIZATION ON WINDOW LOAD
+    window.onload = function () {
+        setMood('neutral');
+        render();
+    };
     </script>
 </body>
 </html>
