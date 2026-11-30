@@ -968,12 +968,14 @@
             // SPECIAL MODE: Heart Eyes
             if (eyeGeom.isHeart) {
                 const heartScale = (w / 120) * blinkFactor;
+                ctx.save();
                 ctx.scale(heartScale, heartScale);
                 ctx.beginPath();
                 ctx.moveTo(0, 20);
                 ctx.bezierCurveTo(-50, -30, -50, -70, 0, -50);
                 ctx.bezierCurveTo(50, -70, 50, -30, 0, 20);
                 ctx.fill();
+                ctx.restore();
                 ctx.restore();
                 return;
             }
@@ -1109,7 +1111,9 @@
         }
 
         const len = state.browLength * state.scale;
-        const browY = centerY + state.browOffsetY * state.scale;
+        // Position brows relative to top of eyes so they always float nicely above
+        const baseOffset = -((targetEyeGeometry.left.height || 140) * state.scale * 0.5) - (20 * state.scale);
+        const browY = centerY + (baseOffset + state.browOffsetY) * state.scale;
 
         // Draw Left Eyebrow
         ctx.save();
