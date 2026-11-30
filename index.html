@@ -83,17 +83,77 @@
                 </h1>
                 <p class="text-xs text-slate-400 mt-0.5">Control panel for dynamic vector matrix eyes</p>
             </div>
-            <span class="text-xs font-mono bg-indigo-950/80 text-indigo-300 border border-indigo-800/50 px-2 py-0.5 rounded">v2.4</span>
+            <span class="text-xs font-mono bg-indigo-950/80 text-indigo-300 border border-indigo-800/50 px-2 py-0.5 rounded">v3.0</span>
         </header>
 
         <!-- Scrollable Control Content -->
         <div class="flex-1 overflow-y-auto p-4 space-y-6">
             
+            <!-- AUTOMATED TRANSITION / TIMER ENGINE -->
+            <section class="bg-indigo-950/30 border border-indigo-800/50 rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph ph-timer text-indigo-400"></i> Scheduled Transition Engine
+                    </h2>
+                    <button onclick="resetTransitionEngine()" class="text-[11px] text-slate-400 hover:text-indigo-300 flex items-center gap-1 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="btn-toggle-playlist" onclick="toggleAutoPlaylist()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition-all">
+                        <i class="ph ph-play" id="icon-playlist-play"></i> <span id="text-playlist-play">Start Auto-Transition</span>
+                    </button>
+                    <select id="select-timer-mode" onchange="state.playlistMode = this.value" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-xl p-2">
+                        <option value="sequential">Sequential Loop</option>
+                        <option value="random">Random Selection</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="space-y-1">
+                        <label class="text-[11px] text-slate-400">Interval Duration</label>
+                        <div class="flex gap-1">
+                            <input type="number" id="input-timer-val" min="1" max="999" value="3" onchange="updateTimerConfig()" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg px-2 py-1 text-center font-mono">
+                            <select id="select-timer-unit" onchange="updateTimerConfig()" class="bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg px-1">
+                                <option value="1000">Sec</option>
+                                <option value="60000">Min</option>
+                                <option value="3600000">Hr</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-[11px] text-slate-400">Transition Morph</label>
+                        <select id="select-transition-style" onchange="state.transitionStyle = this.value" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-1.5">
+                            <option value="smooth">Smooth Morph</option>
+                            <option value="instant">Instant Cut</option>
+                            <option value="glitch">Glitch Jump</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Live Timer Countdown Progress Bar -->
+                <div class="space-y-1 pt-1">
+                    <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                        <span>Timer Status: <span id="timer-status-text" class="text-slate-300">Paused</span></span>
+                        <span id="timer-countdown-text">0.0s</span>
+                    </div>
+                    <div class="w-full bg-slate-900 h-1.5 rounded-full overflow-hidden border border-slate-800">
+                        <div id="timer-progress-bar" class="bg-indigo-500 h-full w-0 transition-all duration-100"></div>
+                    </div>
+                </div>
+            </section>
+
             <!-- CATEGORY 1: CORE EMOTIONS -->
             <section>
-                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                    <i class="ph ph-smiley text-amber-400"></i> Core Emotions
-                </h2>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph ph-smiley text-amber-400"></i> Core Emotions
+                    </h2>
+                    <button onclick="setMood('neutral')" class="text-[11px] text-slate-400 hover:text-amber-300 flex items-center gap-1 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset Mood
+                    </button>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="setMood('neutral')" class="mood-btn bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 p-2 rounded-xl text-xs flex flex-col items-center gap-1 transition-all">
                         <span class="text-base">😐</span> Neutral
@@ -182,25 +242,41 @@
                     <h2 class="text-xs font-semibold text-amber-300 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="ph ph-wave-sine text-amber-400"></i> Eyebrows Engine
                     </h2>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <span class="text-[11px] text-slate-400">Enable</span>
-                        <input type="checkbox" id="toggle-brows" checked class="w-4 h-4 rounded accent-amber-500 bg-slate-800 border-slate-700">
-                    </label>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetBrowsEngine()" class="text-[11px] text-slate-400 hover:text-amber-300 flex items-center gap-1 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                            <i class="ph ph-arrow-counter-clockwise"></i> Reset
+                        </button>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-brows" checked class="w-4 h-4 rounded accent-amber-500 bg-slate-800 border-slate-700">
+                        </label>
+                    </div>
                 </div>
 
                 <!-- Brow Style Selector -->
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400">Eyebrow Style</label>
-                    <select id="select-brow-style" onchange="state.browStyle = this.value" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-amber-500">
-                        <option value="classic">Classic Rounded</option>
-                        <option value="flat">Thick Flat</option>
-                        <option value="angry">Angry Angled</option>
-                        <option value="surprised">Curved Surprised</option>
-                        <option value="sad">Sad Droopy</option>
-                        <option value="monobrow">Unibrow / Monobrow</option>
-                        <option value="cyber">Cyber Segmented</option>
-                        <option value="anime">Anime Slash</option>
-                    </select>
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400">Eyebrow Style</label>
+                        <select id="select-brow-style" onchange="state.browStyle = this.value" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-amber-500">
+                            <option value="classic">Classic Rounded</option>
+                            <option value="flat">Thick Flat</option>
+                            <option value="angry">Angry Angled</option>
+                            <option value="surprised">Curved Surprised</option>
+                            <option value="sad">Sad Droopy</option>
+                            <option value="monobrow">Unibrow / Monobrow</option>
+                            <option value="cyber">Cyber Segmented</option>
+                            <option value="anime">Anime Slash</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400">Brow Animation FX</label>
+                        <select id="select-brow-anim" onchange="state.browAnimMode = this.value" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-amber-500">
+                            <option value="sync">Mood Sync Dynamics</option>
+                            <option value="breathing">Expressive Breathe</option>
+                            <option value="twitch">Random Twitch</option>
+                            <option value="wiggle">Independent Wiggle</option>
+                            <option value="none">Static</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Brow Controls Sliders -->
@@ -208,7 +284,7 @@
                     <div class="space-y-1">
                         <div class="flex justify-between text-[11px]">
                             <span class="text-slate-400">Y Height</span>
-                            <span id="val-brow-y" class="font-mono text-slate-300">-40px</span>
+                            <span id="val-brow-y" class="font-mono text-slate-300">-45px</span>
                         </div>
                         <input type="range" id="slider-brow-y" min="-100" max="-10" step="2" value="-45" class="w-full accent-amber-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
                     </div>
@@ -235,9 +311,9 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-slate-400">Expressive Micro-Twitch</span>
-                    <input type="checkbox" id="toggle-brow-twitch" checked class="w-4 h-4 rounded accent-amber-500 bg-slate-800 border-slate-700">
+                <div class="flex items-center justify-between pt-1 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-400">Sync Brows to Eye Expressions</span>
+                    <input type="checkbox" id="toggle-brow-mood-sync" checked class="w-4 h-4 rounded accent-amber-500 bg-slate-800 border-slate-700">
                 </div>
             </section>
 
@@ -247,26 +323,43 @@
                     <h2 class="text-xs font-semibold text-cyan-300 uppercase tracking-wider flex items-center gap-1.5">
                         <i class="ph ph-glasses text-cyan-400"></i> Glasses & Eyewear Engine
                     </h2>
-                    <label class="flex items-center gap-2 cursor-pointer">
-                        <span class="text-[11px] text-slate-400">Enable</span>
-                        <input type="checkbox" id="toggle-glasses" class="w-4 h-4 rounded accent-cyan-500 bg-slate-800 border-slate-700">
-                    </label>
+                    <div class="flex items-center gap-2">
+                        <button onclick="resetGlassesEngine()" class="text-[11px] text-slate-400 hover:text-cyan-300 flex items-center gap-1 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                            <i class="ph ph-arrow-counter-clockwise"></i> Reset
+                        </button>
+                        <label class="flex items-center gap-1.5 cursor-pointer">
+                            <input type="checkbox" id="toggle-glasses" class="w-4 h-4 rounded accent-cyan-500 bg-slate-800 border-slate-700">
+                        </label>
+                    </div>
                 </div>
 
-                <!-- Glasses Model Selector -->
-                <div class="space-y-1">
-                    <label class="text-xs text-slate-400">Glasses Model</label>
-                    <select id="select-glasses-style" onchange="state.glassesStyle = this.value; document.getElementById('toggle-glasses').checked = true; state.showGlasses = true;" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-cyan-500">
-                        <option value="round">Classic Round (Harry Potter Specs)</option>
-                        <option value="rectangular">Modern Rectangular</option>
-                        <option value="aviator">Cool Aviator Sunglasses</option>
-                        <option value="cyber-visor">Cyberpunk Visor / Laser Strip</option>
-                        <option value="pixel">Retro Pixel Shades (Thug Life)</option>
-                        <option value="cateye">Cute Cat-Eye Frames</option>
-                        <option value="monocle">Classic Monocle (Right Eye)</option>
-                        <option value="vr">VR / AR Headset Goggles</option>
-                        <option value="hipster">Thick Horn-Rimmed Specs</option>
-                    </select>
+                <!-- Glasses Model & Animation Selector -->
+                <div class="grid grid-cols-2 gap-2">
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400">Glasses Model</label>
+                        <select id="select-glasses-style" onchange="state.glassesStyle = this.value; document.getElementById('toggle-glasses').checked = true; state.showGlasses = true;" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-cyan-500">
+                            <option value="round">Classic Round Specs</option>
+                            <option value="rectangular">Modern Rectangular</option>
+                            <option value="aviator">Cool Aviators</option>
+                            <option value="cyber-visor">Cyberpunk Visor</option>
+                            <option value="pixel">Retro Pixel Shades</option>
+                            <option value="cateye">Cat-Eye Frames</option>
+                            <option value="monocle">Classic Monocle</option>
+                            <option value="vr">VR Headset Goggles</option>
+                            <option value="hipster">Horn-Rimmed Specs</option>
+                        </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="text-xs text-slate-400">Glasses Animation Mode</label>
+                        <select id="select-glasses-anim" onchange="state.glassesAnimMode = this.value" class="w-full bg-slate-950 border border-slate-800 text-slate-200 text-xs rounded-lg p-2 focus:ring-1 focus:ring-cyan-500">
+                            <option value="none">Static Frame</option>
+                            <option value="float">Hovering / Floating Bob</option>
+                            <option value="pulse">Breathing Pulse</option>
+                            <option value="glitch">Glitch Jitter</option>
+                            <option value="glint">Lens Glint Sweep</option>
+                            <option value="chroma">Chroma Color Cycle</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Frame Color Selector -->
@@ -282,8 +375,22 @@
                     </div>
                 </div>
 
-                <!-- Sliders for Eyewear Tuning -->
-                <div class="space-y-2 pt-1">
+                <!-- Sliders for Eyewear Tuning including Glasses Scale -->
+                <div class="grid grid-cols-2 gap-3 pt-1">
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-400">Glasses Scale</span>
+                            <span id="val-glasses-scale" class="font-mono text-slate-300">1.0x</span>
+                        </div>
+                        <input type="range" id="slider-glasses-scale" min="0.5" max="2.0" step="0.05" value="1.0" class="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex justify-between text-[11px]">
+                            <span class="text-slate-400">Tilt / Rotation Angle</span>
+                            <span id="val-glasses-tilt" class="font-mono text-slate-300">0°</span>
+                        </div>
+                        <input type="range" id="slider-glasses-tilt" min="-30" max="30" step="1" value="0" class="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
+                    </div>
                     <div class="space-y-1">
                         <div class="flex justify-between text-[11px]">
                             <span class="text-slate-400">Lens Tint Opacity</span>
@@ -298,26 +405,28 @@
                         </div>
                         <input type="range" id="slider-glasses-thick" min="2" max="18" step="1" value="6" class="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
                     </div>
-                    <div class="space-y-1">
+                    <div class="space-y-1 col-span-2">
                         <div class="flex justify-between text-[11px]">
                             <span class="text-slate-400">Eyewear Y Position</span>
                             <span id="val-glasses-y" class="font-mono text-slate-300">0px</span>
                         </div>
-                        <input type="range" id="slider-glasses-y" min="-40" max="40" step="1" value="0" class="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
+                        <input type="range" id="slider-glasses-y" min="-60" max="60" step="1" value="0" class="w-full accent-cyan-500 bg-slate-800 h-1.5 rounded-lg appearance-none cursor-pointer">
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between pt-1">
-                    <span class="text-xs text-slate-400">Lens Sheen Reflection</span>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-400">Lens Glare Sheen Reflection</span>
                     <input type="checkbox" id="toggle-glasses-sheen" checked class="w-4 h-4 rounded accent-cyan-500 bg-slate-800 border-slate-700">
                 </div>
             </section>
 
             <!-- CATEGORY 3: SPECIAL ANIMATED MODES -->
             <section>
-                <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-                    <i class="ph ph-lightning text-cyan-400"></i> Special Animated FX
-                </h2>
+                <div class="flex items-center justify-between mb-2.5">
+                    <h2 class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph ph-lightning text-cyan-400"></i> Special Animated FX
+                    </h2>
+                </div>
                 <div class="grid grid-cols-3 gap-2">
                     <button onclick="setMood('searching')" class="mood-btn bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-800 p-2 rounded-xl text-xs flex flex-col items-center gap-1 transition-all">
                         <span class="text-base">🔍</span> Searching
@@ -345,9 +454,14 @@
 
             <!-- CATEGORY 4: CUSTOMIZATION & CONFIG -->
             <section class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-4 space-y-4">
-                <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <i class="ph ph-sliders text-emerald-400"></i> Geometry & Optics Tuner
-                </h2>
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="ph ph-sliders text-emerald-400"></i> Geometry & Optics Tuner
+                    </h2>
+                    <button onclick="resetGeometryEngine()" class="text-[11px] text-slate-400 hover:text-emerald-300 flex items-center gap-1 bg-slate-900/80 px-2 py-0.5 rounded border border-slate-800">
+                        <i class="ph ph-arrow-counter-clockwise"></i> Reset
+                    </button>
+                </div>
 
                 <!-- Color Selector -->
                 <div class="flex items-center justify-between">
@@ -400,6 +514,13 @@
                         <input type="checkbox" id="toggle-tracking" checked class="w-4 h-4 rounded accent-indigo-600 bg-slate-800 border-slate-700">
                     </label>
                 </div>
+            </section>
+
+            <!-- MASTER RESET EVERYTHING BUTTON -->
+            <section class="pt-2 pb-6">
+                <button onclick="masterResetAll()" class="w-full bg-rose-950/40 hover:bg-rose-900/60 text-rose-300 border border-rose-800/50 p-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-lg">
+                    <i class="ph ph-arrow-counter-clockwise text-base text-rose-400"></i> MASTER RESET EVERYTHING
+                </button>
             </section>
         </div>
     </aside>
@@ -467,8 +588,8 @@
         const canvas = document.getElementById('robotCanvas');
         const ctx = canvas.getContext('2d');
 
-        // State & Parameter Defaults
-        let state = {
+        // Initial State Defaults Object
+        const defaultState = {
             currentMood: 'neutral',
             color: '#ffffff',
             scale: 1.0,
@@ -484,7 +605,8 @@
             browTilt: 0,
             browThickness: 10,
             browLength: 100,
-            browTwitch: true,
+            browAnimMode: 'sync',
+            browMoodSync: true,
 
             // Glasses Engine State
             showGlasses: false,
@@ -492,8 +614,19 @@
             glassesColor: '#00f0ff',
             glassesThickness: 6,
             glassesOffsetY: 0,
+            glassesScale: 1.0,
+            glassesTilt: 0,
             lensOpacity: 0.4,
             glassesSheen: true,
+            glassesAnimMode: 'none',
+
+            // Scheduled Auto-Transition Playlist Engine
+            playlistActive: false,
+            playlistMode: 'sequential',
+            playlistIntervalMs: 3000,
+            transitionStyle: 'smooth',
+            lastTransitionTime: 0,
+            playlistIndex: 0,
 
             // Dynamic Mouse Offsets
             targetLookX: 0,
@@ -502,19 +635,22 @@
             currentLookY: 0,
 
             // Blink Parameters
-            blinkProgress: 0, // 0 = wide open, 1 = fully closed
+            blinkProgress: 0,
             isBlinking: false,
             lastBlinkTime: Date.now(),
             nextBlinkInterval: 3000,
 
             // Animation time trackers
             time: 0,
-            matrixChars: [],
             glitchOffset: { x: 0, y: 0 }
         };
 
+        let state = JSON.parse(JSON.stringify(defaultState));
+
+        // Array of moods for auto-playlist sequence
+        const moodKeysList = ['neutral', 'happy', 'joy', 'sad', 'crying', 'angry', 'furious', 'surprised', 'scared', 'disgusted', 'curious', 'skeptical', 'bored', 'sleepy', 'confused', 'love', 'winkLeft', 'winkRight', 'smug', 'shy', 'evil', 'cool'];
+
         // Eye Morph Geometry Definitions
-        // Target shape parameters for Left and Right eyes
         let currentEyeGeometry = {
             left: { width: 120, height: 140, radius: 45, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0, pupilScale: 1.0, pupilSquash: 1.0 },
             right: { width: 120, height: 140, radius: 45, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0, pupilScale: 1.0, pupilSquash: 1.0 }
@@ -522,120 +658,36 @@
 
         let targetEyeGeometry = JSON.parse(JSON.stringify(currentEyeGeometry));
 
-        // Mood Geometry Configurations (Inspired by Anki Vector/Cosmo Vector graphics)
+        // Mood Geometry Configurations
         const moodPresets = {
-            neutral: {
-                left:  { width: 120, height: 145, radius: 50, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0 },
-                right: { width: 120, height: 145, radius: 50, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0 }
-            },
-            happy: {
-                left:  { width: 125, height: 135, radius: 45, topCut: 0, bottomCut: 0.55, tilt: 0, pupilY: -10 },
-                right: { width: 125, height: 135, radius: 45, topCut: 0, bottomCut: 0.55, tilt: 0, pupilY: -10 }
-            },
-            joy: {
-                left:  { width: 130, height: 120, radius: 40, topCut: 0.25, bottomCut: 0.65, tilt: -0.05, pupilY: -15 },
-                right: { width: 130, height: 120, radius: 40, topCut: 0.25, bottomCut: 0.65, tilt: 0.05, pupilY: -15 }
-            },
-            sad: {
-                left:  { width: 115, height: 140, radius: 45, topCut: 0.45, bottomCut: 0, tilt: -0.22, pupilY: 10 },
-                right: { width: 115, height: 140, radius: 45, topCut: 0.45, bottomCut: 0, tilt: 0.22, pupilY: 10 }
-            },
-            crying: {
-                left:  { width: 110, height: 125, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: -0.3, pupilY: 15 },
-                right: { width: 110, height: 125, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: 0.3, pupilY: 15 }
-            },
-            angry: {
-                left:  { width: 130, height: 130, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: 0.28, pupilY: 5 },
-                right: { width: 130, height: 130, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: -0.28, pupilY: 5 }
-            },
-            furious: {
-                left:  { width: 135, height: 115, radius: 35, topCut: 0.7, bottomCut: 0.2, tilt: 0.38, pupilY: 10 },
-                right: { width: 135, height: 115, radius: 35, topCut: 0.7, bottomCut: 0.2, tilt: -0.38, pupilY: 10 }
-            },
-            surprised: {
-                left:  { width: 145, height: 165, radius: 65, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0 },
-                right: { width: 145, height: 165, radius: 65, topCut: 0, bottomCut: 0, tilt: 0, pupilY: 0 }
-            },
-            scared: {
-                left:  { width: 95, height: 105, radius: 35, topCut: 0.2, bottomCut: 0.2, tilt: -0.15, pupilY: 0 },
-                right: { width: 95, height: 105, radius: 35, topCut: 0.2, bottomCut: 0.2, tilt: 0.15, pupilY: 0 }
-            },
-            disgusted: {
-                left:  { width: 120, height: 90, radius: 30, topCut: 0.35, bottomCut: 0.35, tilt: 0.15, pupilY: 0 },
-                right: { width: 110, height: 80, radius: 30, topCut: 0.45, bottomCut: 0.25, tilt: -0.1, pupilY: 0 }
-            },
-            curious: {
-                left:  { width: 135, height: 155, radius: 55, topCut: 0.05, bottomCut: 0, tilt: -0.15, pupilY: -5 },
-                right: { width: 105, height: 115, radius: 40, topCut: 0.2, bottomCut: 0, tilt: -0.15, pupilY: 5 }
-            },
-            skeptical: {
-                left:  { width: 130, height: 75, radius: 25, topCut: 0.4, bottomCut: 0.3, tilt: -0.05, pupilY: 0 },
-                right: { width: 130, height: 145, radius: 50, topCut: 0.1, bottomCut: 0, tilt: 0.1, pupilY: -5 }
-            },
-            bored: {
-                left:  { width: 125, height: 80, radius: 30, topCut: 0.65, bottomCut: 0, tilt: -0.05, pupilY: 10 },
-                right: { width: 125, height: 80, radius: 30, topCut: 0.65, bottomCut: 0, tilt: 0.05, pupilY: 10 }
-            },
-            sleepy: {
-                left:  { width: 120, height: 50, radius: 20, topCut: 0.75, bottomCut: 0.1, tilt: -0.08, pupilY: 15 },
-                right: { width: 120, height: 50, radius: 20, topCut: 0.75, bottomCut: 0.1, tilt: 0.08, pupilY: 15 }
-            },
-            confused: {
-                left:  { width: 125, height: 140, radius: 45, topCut: 0.1, bottomCut: 0.2, tilt: -0.25, pupilY: -10 },
-                right: { width: 125, height: 100, radius: 35, topCut: 0.4, bottomCut: 0.1, tilt: 0.2, pupilY: 10 }
-            },
-            love: {
-                left:  { width: 130, height: 130, radius: 45, topCut: 0, bottomCut: 0, tilt: 0, isHeart: true },
-                right: { width: 130, height: 130, radius: 45, topCut: 0, bottomCut: 0, tilt: 0, isHeart: true }
-            },
-            winkLeft: {
-                left:  { width: 120, height: 15, radius: 10, topCut: 0.9, bottomCut: 0.1, tilt: 0, pupilY: 0 },
-                right: { width: 125, height: 145, radius: 50, topCut: 0, bottomCut: 0.2, tilt: 0.05, pupilY: -5 }
-            },
-            winkRight: {
-                left:  { width: 125, height: 145, radius: 50, topCut: 0, bottomCut: 0.2, tilt: -0.05, pupilY: -5 },
-                right: { width: 120, height: 15, radius: 10, topCut: 0.9, bottomCut: 0.1, tilt: 0, pupilY: 0 }
-            },
-            smug: {
-                left:  { width: 130, height: 100, radius: 35, topCut: 0.45, bottomCut: 0.15, tilt: 0.18, pupilY: -5 },
-                right: { width: 125, height: 110, radius: 40, topCut: 0.35, bottomCut: 0.25, tilt: 0.12, pupilY: -5 }
-            },
-            shy: {
-                left:  { width: 115, height: 120, radius: 45, topCut: 0.3, bottomCut: 0.2, tilt: -0.15, pupilY: 20 },
-                right: { width: 115, height: 120, radius: 45, topCut: 0.3, bottomCut: 0.2, tilt: 0.15, pupilY: 20 }
-            },
-            evil: {
-                left:  { width: 135, height: 115, radius: 35, topCut: 0.65, bottomCut: 0, tilt: 0.32, pupilY: -10 },
-                right: { width: 135, height: 115, radius: 35, topCut: 0.65, bottomCut: 0, tilt: -0.32, pupilY: -10 }
-            },
-            cool: {
-                left:  { width: 125, height: 130, radius: 45, topCut: 0.2, bottomCut: 0.2, tilt: 0, pupilY: 0 },
-                right: { width: 125, height: 130, radius: 45, topCut: 0.2, bottomCut: 0.2, tilt: 0, pupilY: 0 }
-            },
-            searching: {
-                left:  { width: 120, height: 140, radius: 45, topCut: 0.1, bottomCut: 0.1, tilt: 0, pupilY: 0 },
-                right: { width: 120, height: 140, radius: 45, topCut: 0.1, bottomCut: 0.1, tilt: 0, pupilY: 0 }
-            },
-            hypnotized: {
-                left:  { width: 140, height: 140, radius: 70, topCut: 0, bottomCut: 0, tilt: 0, isSpiral: true },
-                right: { width: 140, height: 140, radius: 70, topCut: 0, bottomCut: 0, tilt: 0, isSpiral: true }
-            },
-            glitch: {
-                left:  { width: 130, height: 140, radius: 20, topCut: 0.2, bottomCut: 0.2, tilt: 0.1 },
-                right: { width: 110, height: 150, radius: 10, topCut: 0.1, bottomCut: 0.4, tilt: -0.2 }
-            },
-            matrix: {
-                left:  { width: 130, height: 145, radius: 30, isMatrix: true },
-                right: { width: 130, height: 145, radius: 30, isMatrix: true }
-            },
-            loading: {
-                left:  { width: 120, height: 120, radius: 60, isLoading: true },
-                right: { width: 120, height: 120, radius: 60, isLoading: true }
-            },
-            dead: {
-                left:  { width: 120, height: 120, radius: 30, isDead: true },
-                right: { width: 120, height: 120, radius: 30, isDead: true }
-            }
+            neutral: { left: { width: 120, height: 145, radius: 50, topCut: 0, bottomCut: 0, tilt: 0 }, right: { width: 120, height: 145, radius: 50, topCut: 0, bottomCut: 0, tilt: 0 } },
+            happy: { left: { width: 125, height: 135, radius: 45, topCut: 0, bottomCut: 0.55, tilt: 0 }, right: { width: 125, height: 135, radius: 45, topCut: 0, bottomCut: 0.55, tilt: 0 } },
+            joy: { left: { width: 130, height: 120, radius: 40, topCut: 0.25, bottomCut: 0.65, tilt: -0.05 }, right: { width: 130, height: 120, radius: 40, topCut: 0.25, bottomCut: 0.65, tilt: 0.05 } },
+            sad: { left: { width: 115, height: 140, radius: 45, topCut: 0.45, bottomCut: 0, tilt: -0.22 }, right: { width: 115, height: 140, radius: 45, topCut: 0.45, bottomCut: 0, tilt: 0.22 } },
+            crying: { left: { width: 110, height: 125, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: -0.3 }, right: { width: 110, height: 125, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: 0.3 } },
+            angry: { left: { width: 130, height: 130, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: 0.28 }, right: { width: 130, height: 130, radius: 40, topCut: 0.55, bottomCut: 0.1, tilt: -0.28 } },
+            furious: { left: { width: 135, height: 115, radius: 35, topCut: 0.7, bottomCut: 0.2, tilt: 0.38 }, right: { width: 135, height: 115, radius: 35, topCut: 0.7, bottomCut: 0.2, tilt: -0.38 } },
+            surprised: { left: { width: 145, height: 165, radius: 65, topCut: 0, bottomCut: 0, tilt: 0 }, right: { width: 145, height: 165, radius: 65, topCut: 0, bottomCut: 0, tilt: 0 } },
+            scared: { left: { width: 95, height: 105, radius: 35, topCut: 0.2, bottomCut: 0.2, tilt: -0.15 }, right: { width: 95, height: 105, radius: 35, topCut: 0.2, bottomCut: 0.2, tilt: 0.15 } },
+            disgusted: { left: { width: 120, height: 90, radius: 30, topCut: 0.35, bottomCut: 0.35, tilt: 0.15 }, right: { width: 110, height: 80, radius: 30, topCut: 0.45, bottomCut: 0.25, tilt: -0.1 } },
+            curious: { left: { width: 135, height: 155, radius: 55, topCut: 0.05, bottomCut: 0, tilt: -0.15 }, right: { width: 105, height: 115, radius: 40, topCut: 0.2, bottomCut: 0, tilt: -0.15 } },
+            skeptical: { left: { width: 130, height: 75, radius: 25, topCut: 0.4, bottomCut: 0.3, tilt: -0.05 }, right: { width: 130, height: 145, radius: 50, topCut: 0.1, bottomCut: 0, tilt: 0.1 } },
+            bored: { left: { width: 125, height: 80, radius: 30, topCut: 0.65, bottomCut: 0, tilt: -0.05 }, right: { width: 125, height: 80, radius: 30, topCut: 0.65, bottomCut: 0, tilt: 0.05 } },
+            sleepy: { left: { width: 120, height: 50, radius: 20, topCut: 0.75, bottomCut: 0.1, tilt: -0.08 }, right: { width: 120, height: 50, radius: 20, topCut: 0.75, bottomCut: 0.1, tilt: 0.08 } },
+            confused: { left: { width: 125, height: 140, radius: 45, topCut: 0.1, bottomCut: 0.2, tilt: -0.25 }, right: { width: 125, height: 100, radius: 35, topCut: 0.4, bottomCut: 0.1, tilt: 0.2 } },
+            love: { left: { width: 130, height: 130, radius: 45, isHeart: true }, right: { width: 130, height: 130, radius: 45, isHeart: true } },
+            winkLeft: { left: { width: 120, height: 15, radius: 10, topCut: 0.9 }, right: { width: 125, height: 145, radius: 50 } },
+            winkRight: { left: { width: 125, height: 145, radius: 50 }, right: { width: 120, height: 15, radius: 10, topCut: 0.9 } },
+            smug: { left: { width: 130, height: 100, radius: 35, topCut: 0.45, bottomCut: 0.15, tilt: 0.18 }, right: { width: 125, height: 110, radius: 40, topCut: 0.35, bottomCut: 0.25, tilt: 0.12 } },
+            shy: { left: { width: 115, height: 120, radius: 45, topCut: 0.3, bottomCut: 0.2, tilt: -0.15 }, right: { width: 115, height: 120, radius: 45, topCut: 0.3, bottomCut: 0.2, tilt: 0.15 } },
+            evil: { left: { width: 135, height: 115, radius: 35, topCut: 0.65, bottomCut: 0, tilt: 0.32 }, right: { width: 135, height: 115, radius: 35, topCut: 0.65, bottomCut: 0, tilt: -0.32 } },
+            cool: { left: { width: 125, height: 130, radius: 45 }, right: { width: 125, height: 130, radius: 45 } },
+            searching: { left: { width: 120, height: 140, radius: 45 }, right: { width: 120, height: 140, radius: 45 } },
+            hypnotized: { left: { width: 140, height: 140, radius: 70, isSpiral: true }, right: { width: 140, height: 140, radius: 70, isSpiral: true } },
+            glitch: { left: { width: 130, height: 140, radius: 20 }, right: { width: 110, height: 150, radius: 10 } },
+            matrix: { left: { width: 130, height: 145, radius: 30, isMatrix: true }, right: { width: 130, height: 145, radius: 30, isMatrix: true } },
+            loading: { left: { width: 120, height: 120, radius: 60, isLoading: true }, right: { width: 120, height: 120, radius: 60, isLoading: true } },
+            dead: { left: { width: 120, height: 120, radius: 30, isDead: true }, right: { width: 120, height: 120, radius: 30, isDead: true } }
         };
 
         // Initialize Canvas Resize Handler
@@ -653,8 +705,6 @@
             const rect = canvas.getBoundingClientRect();
             const centerX = rect.left + rect.width / 2;
             const centerY = rect.top + rect.height / 2;
-            
-            // Normalize mouse position -50 to +50 px
             state.targetLookX = Math.max(-65, Math.min(65, (e.clientX - centerX) / (rect.width / 2) * 65));
             state.targetLookY = Math.max(-45, Math.min(45, (e.clientY - centerY) / (rect.height / 2) * 45));
         });
@@ -665,41 +715,186 @@
             const preset = moodPresets[moodKey] || moodPresets.neutral;
             targetEyeGeometry = JSON.parse(JSON.stringify(preset));
 
-            // Intelligent Eyebrow & Glasses preset overrides
             if (moodKey === 'cool') {
                 state.showGlasses = true;
                 document.getElementById('toggle-glasses').checked = true;
                 state.glassesStyle = 'aviator';
                 document.getElementById('select-glasses-style').value = 'aviator';
-            } else if (moodKey === 'evil') {
-                state.browStyle = 'angry';
-                document.getElementById('select-brow-style').value = 'angry';
-            } else if (moodKey === 'surprised' || moodKey === 'scared') {
-                state.browStyle = 'surprised';
-                document.getElementById('select-brow-style').value = 'surprised';
-            } else if (moodKey === 'sad' || moodKey === 'crying') {
-                state.browStyle = 'sad';
-                document.getElementById('select-brow-style').value = 'sad';
             }
 
             document.getElementById('status-text').innerText = `State: ${moodKey.toUpperCase()}`;
-            
-            // Highlight Active Button UI
-            document.querySelectorAll('.mood-btn').forEach(btn => {
-                btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-slate-800');
-            });
-            if (event && event.currentTarget && event.currentTarget.classList) {
-                event.currentTarget.classList.add('ring-2', 'ring-indigo-500', 'bg-slate-800');
+            document.querySelectorAll('.mood-btn').forEach(btn => btn.classList.remove('ring-2', 'ring-indigo-500', 'bg-slate-800'));
+        }
+
+        // AUTO-TRANSITION / TIMER PLAYLIST LOGIC
+        function toggleAutoPlaylist() {
+            state.playlistActive = !state.playlistActive;
+            state.lastTransitionTime = Date.now();
+            updatePlaylistUI();
+        }
+
+        function updateTimerConfig() {
+            const val = parseFloat(document.getElementById('input-timer-val').value) || 3;
+            const unit = parseFloat(document.getElementById('select-timer-unit').value) || 1000;
+            state.playlistIntervalMs = val * unit;
+            state.lastTransitionTime = Date.now();
+        }
+
+        function updatePlaylistUI() {
+            const btn = document.getElementById('btn-toggle-playlist');
+            const icon = document.getElementById('icon-playlist-play');
+            const text = document.getElementById('text-playlist-play');
+            const status = document.getElementById('timer-status-text');
+
+            if (state.playlistActive) {
+                btn.classList.replace('bg-indigo-600', 'bg-rose-600');
+                btn.classList.replace('hover:bg-indigo-500', 'hover:bg-rose-500');
+                icon.className = 'ph ph-pause';
+                text.innerText = 'Pause Auto-Transition';
+                status.innerText = 'Running...';
+                status.className = 'text-emerald-400 font-bold';
+            } else {
+                btn.classList.replace('bg-rose-600', 'bg-indigo-600');
+                btn.classList.replace('hover:bg-rose-500', 'hover:bg-indigo-500');
+                icon.className = 'ph ph-play';
+                text.innerText = 'Start Auto-Transition';
+                status.innerText = 'Paused';
+                status.className = 'text-slate-300';
+                document.getElementById('timer-progress-bar').style.width = '0%';
+                document.getElementById('timer-countdown-text').innerText = '0.0s';
             }
         }
 
-        // Single Trigger Blink
+        function processAutoPlaylist() {
+            if (!state.playlistActive) return;
+
+            const now = Date.now();
+            const elapsed = now - state.lastTransitionTime;
+            const remaining = Math.max(0, state.playlistIntervalMs - elapsed);
+            const progress = Math.min(100, (elapsed / state.playlistIntervalMs) * 100);
+
+            document.getElementById('timer-progress-bar').style.width = `${progress}%`;
+            document.getElementById('timer-countdown-text').innerText = `${(remaining / 1000).toFixed(1)}s`;
+
+            if (elapsed >= state.playlistIntervalMs) {
+                state.lastTransitionTime = now;
+                let nextMood = 'neutral';
+                if (state.playlistMode === 'random') {
+                    nextMood = moodKeysList[Math.floor(Math.random() * moodKeysList.length)];
+                } else {
+                    state.playlistIndex = (state.playlistIndex + 1) % moodKeysList.length;
+                    nextMood = moodKeysList[state.playlistIndex];
+                }
+
+                if (state.transitionStyle === 'glitch') {
+                    setMood('glitch');
+                    setTimeout(() => setMood(nextMood), 150);
+                } else {
+                    setMood(nextMood);
+                }
+            }
+        }
+
+        // RESET FUNCTIONS FOR SECTIONS & MASTER RESET
+        function resetBrowsEngine() {
+            state.showBrows = true;
+            state.browStyle = 'classic';
+            state.browOffsetY = -45;
+            state.browTilt = 0;
+            state.browThickness = 10;
+            state.browLength = 100;
+            state.browAnimMode = 'sync';
+            state.browMoodSync = true;
+
+            document.getElementById('toggle-brows').checked = true;
+            document.getElementById('select-brow-style').value = 'classic';
+            document.getElementById('select-brow-anim').value = 'sync';
+            document.getElementById('slider-brow-y').value = -45;
+            document.getElementById('val-brow-y').innerText = '-45px';
+            document.getElementById('slider-brow-tilt').value = 0;
+            document.getElementById('val-brow-tilt').innerText = '0.0';
+            document.getElementById('slider-brow-thick').value = 10;
+            document.getElementById('val-brow-thick').innerText = '10px';
+            document.getElementById('slider-brow-len').value = 100;
+            document.getElementById('val-brow-len').innerText = '100px';
+            document.getElementById('toggle-brow-mood-sync').checked = true;
+        }
+
+        function resetGlassesEngine() {
+            state.showGlasses = false;
+            state.glassesStyle = 'aviator';
+            state.glassesColor = '#00f0ff';
+            state.glassesThickness = 6;
+            state.glassesOffsetY = 0;
+            state.glassesScale = 1.0;
+            state.glassesTilt = 0;
+            state.lensOpacity = 0.4;
+            state.glassesSheen = true;
+            state.glassesAnimMode = 'none';
+
+            document.getElementById('toggle-glasses').checked = false;
+            document.getElementById('select-glasses-style').value = 'aviator';
+            document.getElementById('select-glasses-anim').value = 'none';
+            document.getElementById('glassesColorPicker').value = '#00f0ff';
+            document.getElementById('slider-glasses-scale').value = 1.0;
+            document.getElementById('val-glasses-scale').innerText = '1.0x';
+            document.getElementById('slider-glasses-tilt').value = 0;
+            document.getElementById('val-glasses-tilt').innerText = '0°';
+            document.getElementById('slider-lens-opacity').value = 0.4;
+            document.getElementById('val-lens-opacity').innerText = '40%';
+            document.getElementById('slider-glasses-thick').value = 6;
+            document.getElementById('val-glasses-thick').innerText = '6px';
+            document.getElementById('slider-glasses-y').value = 0;
+            document.getElementById('val-glasses-y').innerText = '0px';
+            document.getElementById('toggle-glasses-sheen').checked = true;
+        }
+
+        function resetTransitionEngine() {
+            state.playlistActive = false;
+            state.playlistMode = 'sequential';
+            state.playlistIntervalMs = 3000;
+            state.transitionStyle = 'smooth';
+            state.playlistIndex = 0;
+
+            document.getElementById('select-timer-mode').value = 'sequential';
+            document.getElementById('input-timer-val').value = 3;
+            document.getElementById('select-timer-unit').value = 1000;
+            document.getElementById('select-transition-style').value = 'smooth';
+            updatePlaylistUI();
+        }
+
+        function resetGeometryEngine() {
+            state.color = '#ffffff';
+            state.scale = 1.0;
+            state.eyeGap = 180;
+            state.glowRadius = 25;
+            state.autoBlink = true;
+            state.mouseTracking = true;
+
+            document.getElementById('customColorPicker').value = '#ffffff';
+            document.getElementById('slider-scale').value = 1.0;
+            document.getElementById('val-eye-size').innerText = '1.0x';
+            document.getElementById('slider-gap').value = 180;
+            document.getElementById('val-eye-gap').innerText = '180px';
+            document.getElementById('slider-glow').value = 25;
+            document.getElementById('val-glow').innerText = '25px';
+            document.getElementById('toggle-autoblink').checked = true;
+            document.getElementById('toggle-tracking').checked = true;
+        }
+
+        function masterResetAll() {
+            setMood('neutral');
+            resetBrowsEngine();
+            resetGlassesEngine();
+            resetTransitionEngine();
+            resetGeometryEngine();
+        }
+
         function triggerSingleBlink() {
             state.isBlinking = true;
             state.blinkProgress = 0;
         }
 
-        // Custom Color Selector
         function setEyeColor(hex) {
             state.color = hex;
             document.getElementById('customColorPicker').value = hex;
@@ -712,7 +907,6 @@
             state.showGlasses = true;
         }
 
-        // Power Bootup Sequence Animation
         function triggerBootupSequence() {
             setMood('dead');
             setTimeout(() => {
@@ -724,12 +918,11 @@
             }, 800);
         }
 
-        // Linear Interpolation helper
         function lerp(start, end, amt) {
             return (1 - amt) * start + amt * end;
         }
 
-        // Draw Eyebrows Overlay Engine
+        // Draw Eyebrows Overlay Engine with Sync & Animation Modes
         function drawEyebrows(lx, rx, y) {
             if (!state.showBrows) return;
 
@@ -740,26 +933,33 @@
             ctx.shadowBlur = state.glowRadius * 0.6;
             ctx.lineCap = 'round';
 
-            // Micro Twitch animation calculation
-            let twitchOffset = 0;
-            if (state.browTwitch && Math.random() > 0.94) {
-                twitchOffset = (Math.random() - 0.5) * 4;
+            // Animation Mode Offset calculations
+            let animOffsetY = 0;
+            let animTilt = 0;
+
+            if (state.browAnimMode === 'breathing') {
+                animOffsetY = Math.sin(state.time * 0.05) * 5;
+            } else if (state.browAnimMode === 'twitch' && Math.random() > 0.92) {
+                animOffsetY = (Math.random() - 0.5) * 8;
+            } else if (state.browAnimMode === 'wiggle') {
+                animTilt = Math.sin(state.time * 0.1) * 0.15;
             }
 
-            const browY = y + state.browOffsetY * state.scale + twitchOffset;
+            const browY = y + (state.browOffsetY + animOffsetY) * state.scale;
             const len = state.browLength * state.scale;
             const thick = state.browThickness * state.scale;
 
-            // Compute automatic mood tilt modifier
+            // Expressive Mood Sync Adjustment
             let moodTilt = 0;
-            if (state.currentMood === 'angry' || state.currentMood === 'furious') moodTilt = 0.35;
-            else if (state.currentMood === 'sad' || state.currentMood === 'crying') moodTilt = -0.3;
-            else if (state.currentMood === 'surprised') moodTilt = -0.15;
-            else if (state.currentMood === 'skeptical') moodTilt = 0.2;
+            if (state.browMoodSync) {
+                if (state.currentMood === 'angry' || state.currentMood === 'furious') moodTilt = 0.35;
+                else if (state.currentMood === 'sad' || state.currentMood === 'crying') moodTilt = -0.3;
+                else if (state.currentMood === 'surprised') moodTilt = -0.2;
+                else if (state.currentMood === 'skeptical') moodTilt = 0.22;
+            }
 
-            const finalTilt = state.browTilt + moodTilt;
+            const finalTilt = state.browTilt + moodTilt + animTilt;
 
-            // DRAW UNIBROW / MONOBROW
             if (state.browStyle === 'monobrow') {
                 ctx.lineWidth = thick;
                 ctx.beginPath();
@@ -770,24 +970,18 @@
                 return;
             }
 
-            // DRAW PAIRED EYEBROWS (Left & Right)
             [ { x: lx, side: -1 }, { x: rx, side: 1 } ].forEach(brow => {
                 ctx.save();
                 ctx.translate(brow.x, browY);
                 ctx.rotate(finalTilt * brow.side);
-
                 ctx.lineWidth = thick;
 
                 if (state.browStyle === 'classic' || state.browStyle === 'flat') {
                     ctx.beginPath();
-                    ctx.moveTo(-len / 2, 0);
-                    ctx.lineTo(len / 2, 0);
-                    ctx.stroke();
+                    ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
                 } else if (state.browStyle === 'angry') {
                     ctx.beginPath();
-                    ctx.moveTo(-len / 2, -brow.side * 10 * state.scale);
-                    ctx.lineTo(len / 2, brow.side * 10 * state.scale);
-                    ctx.stroke();
+                    ctx.moveTo(-len / 2, -brow.side * 10 * state.scale); ctx.lineTo(len / 2, brow.side * 10 * state.scale); ctx.stroke();
                 } else if (state.browStyle === 'surprised' || state.browStyle === 'sad') {
                     ctx.beginPath();
                     ctx.moveTo(-len / 2, 5 * state.scale);
@@ -798,11 +992,7 @@
                     ctx.fillRect(len * 0.2, -thick / 2, len * 0.25, thick);
                 } else if (state.browStyle === 'anime') {
                     ctx.beginPath();
-                    ctx.moveTo(-len / 2, 0);
-                    ctx.lineTo(len / 2, -thick);
-                    ctx.lineTo(len / 2, thick);
-                    ctx.closePath();
-                    ctx.fill();
+                    ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, -thick); ctx.lineTo(len / 2, thick); ctx.closePath(); ctx.fill();
                 }
 
                 ctx.restore();
@@ -811,53 +1001,76 @@
             ctx.restore();
         }
 
-        // Draw Glasses & Eyewear Engine
+        // Draw Glasses Engine with Scale, Tilt & Animation FX
         function drawGlasses(lx, rx, y) {
             if (!state.showGlasses) return;
 
             ctx.save();
             const centerEyeX = (lx + rx) / 2;
-            const glassY = y + state.glassesOffsetY * state.scale;
             const eyeDist = (rx - lx);
 
-            ctx.strokeStyle = state.glassesColor;
-            ctx.fillStyle = state.glassesColor;
-            ctx.lineWidth = state.glassesThickness * state.scale;
-            ctx.shadowColor = state.glassesColor;
+            // Glasses Animation FX Logic
+            let animScale = 1.0;
+            let animY = 0;
+            let animGlintX = 0;
+            let drawColor = state.glassesColor;
+
+            if (state.glassesAnimMode === 'float') {
+                animY = Math.sin(state.time * 0.06) * 8;
+            } else if (state.glassesAnimMode === 'pulse') {
+                animScale = 1.0 + Math.sin(state.time * 0.08) * 0.08;
+            } else if (state.glassesAnimMode === 'glitch' && Math.random() > 0.8) {
+                animY = (Math.random() - 0.5) * 10;
+            } else if (state.glassesAnimMode === 'glint') {
+                animGlintX = (Math.sin(state.time * 0.05) * 1.5);
+            } else if (state.glassesAnimMode === 'chroma') {
+                drawColor = `hsl(${(state.time * 2) % 360}, 100%, 50%)`;
+            }
+
+            const glassY = y + (state.glassesOffsetY + animY) * state.scale;
+            const overallScale = state.scale * state.glassesScale * animScale;
+            const tiltRad = (state.glassesTilt * Math.PI) / 180;
+
+            ctx.translate(centerEyeX, glassY);
+            ctx.rotate(tiltRad);
+
+            ctx.strokeStyle = drawColor;
+            ctx.fillStyle = drawColor;
+            ctx.lineWidth = state.glassesThickness * overallScale;
+            ctx.shadowColor = drawColor;
             ctx.shadowBlur = state.glowRadius * 0.5;
 
-            // CYBERPUNK VISOR / CYCLOPS LASER STRIP
-            if (state.glassesStyle === 'cyber-visor') {
-                const visorW = eyeDist + 180 * state.scale;
-                const visorH = 65 * state.scale;
+            const relLx = lx - centerEyeX;
+            const relRx = rx - centerEyeX;
 
-                // Tinted Visor Lens
-                ctx.fillStyle = state.glassesColor;
+            // CYBERPUNK VISOR
+            if (state.glassesStyle === 'cyber-visor') {
+                const visorW = (eyeDist + 180) * overallScale;
+                const visorH = 65 * overallScale;
+
+                ctx.fillStyle = drawColor;
                 ctx.globalAlpha = state.lensOpacity;
                 ctx.beginPath();
-                ctx.roundRect(centerEyeX - visorW / 2, glassY - visorH / 2, visorW, visorH, 8);
+                ctx.roundRect(-visorW / 2, -visorH / 2, visorW, visorH, 8 * overallScale);
                 ctx.fill();
 
-                // Frame Outline
                 ctx.globalAlpha = 1.0;
                 ctx.stroke();
 
-                // Neon Laser Bar Line
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(centerEyeX - visorW / 2 + 10, glassY - 2, visorW - 20, 4);
-
+                ctx.fillRect(-visorW / 2 + 10, -2, visorW - 20, 4);
                 ctx.restore();
                 return;
             }
 
-            // RETRO PIXEL SHADES (THUG LIFE)
+            // RETRO PIXEL SHADES
             if (state.glassesStyle === 'pixel') {
-                const pw = 14 * state.scale;
+                const pw = 14 * overallScale;
                 ctx.fillStyle = '#000000';
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 2;
 
-                const startX = centerEyeX - (pw * 14) / 2;
+                const startX = -(pw * 14) / 2;
                 const pixelMap = [
                     "11111111111111",
                     "10000110000110",
@@ -868,57 +1081,53 @@
                 pixelMap.forEach((row, rIdx) => {
                     for (let cIdx = 0; cIdx < row.length; cIdx++) {
                         if (row[cIdx] === '1') {
-                            ctx.fillRect(startX + cIdx * pw, glassY - 20 * state.scale + rIdx * pw, pw, pw);
+                            ctx.fillRect(startX + cIdx * pw, -20 * overallScale + rIdx * pw, pw, pw);
                         }
                     }
                 });
-
                 ctx.restore();
                 return;
             }
 
-            // VR / AR HEADSET GOGGLES
+            // VR HEADSET GOGGLES
             if (state.glassesStyle === 'vr') {
-                const vrW = eyeDist + 160 * state.scale;
-                const vrH = 100 * state.scale;
+                const vrW = (eyeDist + 160) * overallScale;
+                const vrH = 100 * overallScale;
 
                 ctx.fillStyle = '#0f172a';
                 ctx.globalAlpha = 0.9;
                 ctx.beginPath();
-                ctx.roundRect(centerEyeX - vrW / 2, glassY - vrH / 2, vrW, vrH, 20);
+                ctx.roundRect(-vrW / 2, -vrH / 2, vrW, vrH, 20 * overallScale);
                 ctx.fill();
                 ctx.stroke();
 
-                // Sensor lights
                 ctx.globalAlpha = 1.0;
-                ctx.fillStyle = state.glassesColor;
+                ctx.fillStyle = drawColor;
                 ctx.beginPath();
-                ctx.arc(centerEyeX - vrW / 2 + 25, glassY, 6, 0, Math.PI * 2);
-                ctx.arc(centerEyeX + vrW / 2 - 25, glassY, 6, 0, Math.PI * 2);
+                ctx.arc(-vrW / 2 + 25, 0, 6, 0, Math.PI * 2);
+                ctx.arc(vrW / 2 - 25, 0, 6, 0, Math.PI * 2);
                 ctx.fill();
-
                 ctx.restore();
                 return;
             }
 
-            // DUAL LENS EYEWEAR (Round, Aviator, Rectangular, Cat-Eye, Hipster, Monocle)
-            const lensRadius = 65 * state.scale;
+            // DUAL LENS EYEWEAR
+            const lensRadius = 65 * overallScale;
 
-            [ { x: lx, side: 'left' }, { x: rx, side: 'right' } ].forEach(lens => {
-                if (state.glassesStyle === 'monocle' && lens.side === 'left') return; // Monocle only on right
+            [ { x: relLx, side: 'left' }, { x: relRx, side: 'right' } ].forEach(lens => {
+                if (state.glassesStyle === 'monocle' && lens.side === 'left') return;
 
                 ctx.save();
-                ctx.translate(lens.x, glassY);
+                ctx.translate(lens.x, 0);
 
-                // LENS TINT FILL
-                ctx.fillStyle = state.glassesColor;
+                ctx.fillStyle = drawColor;
                 ctx.globalAlpha = state.lensOpacity;
 
                 ctx.beginPath();
                 if (state.glassesStyle === 'round' || state.glassesStyle === 'monocle') {
                     ctx.arc(0, 0, lensRadius, 0, Math.PI * 2);
                 } else if (state.glassesStyle === 'rectangular' || state.glassesStyle === 'hipster') {
-                    ctx.roundRect(-lensRadius * 1.1, -lensRadius * 0.85, lensRadius * 2.2, lensRadius * 1.7, 12);
+                    ctx.roundRect(-lensRadius * 1.1, -lensRadius * 0.85, lensRadius * 2.2, lensRadius * 1.7, 12 * overallScale);
                 } else if (state.glassesStyle === 'aviator') {
                     ctx.moveTo(-lensRadius, -lensRadius * 0.6);
                     ctx.lineTo(lensRadius, -lensRadius * 0.6);
@@ -932,194 +1141,58 @@
                 }
                 ctx.fill();
 
-                // FRAME STROKE OUTLINE
                 ctx.globalAlpha = 1.0;
                 ctx.stroke();
 
-                // LENS SHEEN REFLECTION GLARE
                 if (state.glassesSheen) {
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
-                    ctx.lineWidth = 3 * state.scale;
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+                    ctx.lineWidth = 3 * overallScale;
                     ctx.beginPath();
-                    ctx.moveTo(-lensRadius * 0.5, -lensRadius * 0.5);
-                    ctx.lineTo(lensRadius * 0.2, -lensRadius * 0.5);
+                    const sweepX = animGlintX * lensRadius;
+                    ctx.moveTo(-lensRadius * 0.5 + sweepX, -lensRadius * 0.5);
+                    ctx.lineTo(lensRadius * 0.2 + sweepX, -lensRadius * 0.5);
                     ctx.stroke();
                 }
 
                 ctx.restore();
             });
 
-            // BRIDGE & TEMPLES CONNECTORS
+            // Bridge & Side Temples
             ctx.globalAlpha = 1.0;
-            ctx.strokeStyle = state.glassesColor;
-            ctx.lineWidth = state.glassesThickness * state.scale;
+            ctx.strokeStyle = drawColor;
+            ctx.lineWidth = state.glassesThickness * overallScale;
 
             if (state.glassesStyle !== 'monocle') {
-                // Nose Bridge
                 ctx.beginPath();
-                ctx.moveTo(lx + lensRadius * 0.8, glassY - 5);
-                ctx.quadraticCurveTo(centerEyeX, glassY - 20 * state.scale, rx - lensRadius * 0.8, glassY - 5);
+                ctx.moveTo(relLx + lensRadius * 0.8, -5);
+                ctx.quadraticCurveTo(0, -20 * overallScale, relRx - lensRadius * 0.8, -5);
                 ctx.stroke();
 
-                // Side Temples
                 ctx.beginPath();
-                ctx.moveTo(lx - lensRadius * 0.9, glassY - 5);
-                ctx.lineTo(lx - lensRadius * 1.6, glassY - 15);
-                ctx.moveTo(rx + lensRadius * 0.9, glassY - 5);
-                ctx.lineTo(rx + lensRadius * 1.6, glassY - 15);
-                ctx.stroke();
-            } else {
-                // Monocle String / Chain
-                ctx.beginPath();
-                ctx.moveTo(rx + lensRadius * 0.8, glassY);
-                ctx.quadraticCurveTo(rx + lensRadius * 1.5, glassY + 120, rx - 40, glassY + 180);
+                ctx.moveTo(relLx - lensRadius * 0.9, -5);
+                ctx.lineTo(relLx - lensRadius * 1.6, -15);
+                ctx.moveTo(relRx + lensRadius * 0.9, -5);
+                ctx.lineTo(relRx + lensRadius * 1.6, -15);
                 ctx.stroke();
             }
 
             ctx.restore();
         }
 
-        // Draw Single Vector Capsule Eye
-        function drawEye(cx, cy, geom, isLeftEye) {
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(geom.tilt || 0);
-
-            const w = geom.width * state.scale;
-            const h = geom.height * state.scale * (1 - state.blinkProgress);
-            const r = Math.min(geom.radius * state.scale, w / 2, h / 2);
-
-            if (h <= 2) {
-                ctx.restore();
-                return; // Eye closed during blink
-            }
-
-            // Glow Setup
-            ctx.shadowColor = state.color;
-            ctx.shadowBlur = state.glowRadius;
-            ctx.fillStyle = state.color;
-            ctx.strokeStyle = state.color;
-
-            // HEART EYES SPECIAL MODE
-            if (geom.isHeart) {
-                ctx.beginPath();
-                const heartSize = w * 0.4;
-                ctx.moveTo(0, heartSize * 0.3);
-                ctx.bezierCurveTo(-heartSize, -heartSize * 0.6, -heartSize * 0.5, -heartSize * 1.3, 0, -heartSize * 0.6);
-                ctx.bezierCurveTo(heartSize * 0.5, -heartSize * 1.3, heartSize, -heartSize * 0.6, 0, heartSize * 0.3);
-                ctx.fill();
-                ctx.restore();
-                return;
-            }
-
-            // DEAD / OFFLINE (X_X) SPECIAL MODE
-            if (geom.isDead) {
-                ctx.lineWidth = 14 * state.scale;
-                ctx.lineCap = 'round';
-                const sz = w * 0.25;
-                ctx.beginPath();
-                ctx.moveTo(-sz, -sz); ctx.lineTo(sz, sz);
-                ctx.moveTo(sz, -sz); ctx.lineTo(-sz, sz);
-                ctx.stroke();
-                ctx.restore();
-                return;
-            }
-
-            // HYPNOTIZED SPIRAL MODE
-            if (geom.isSpiral) {
-                ctx.lineWidth = 6 * state.scale;
-                ctx.beginPath();
-                for (let i = 0; i < 200; i++) {
-                    const angle = 0.2 * i + state.time * 0.1 * (isLeftEye ? 1 : -1);
-                    const radius = 0.35 * i * state.scale;
-                    const x = radius * Math.cos(angle);
-                    const y = radius * Math.sin(angle);
-                    if (i === 0) ctx.moveTo(x, y);
-                    else ctx.lineTo(x, y);
-                }
-                ctx.stroke();
-                ctx.restore();
-                return;
-            }
-
-            // MATRIX CODE EYE MODE
-            if (geom.isMatrix) {
-                ctx.font = '12px monospace';
-                ctx.shadowBlur = 5;
-                const cols = 6;
-                const rows = 8;
-                for (let i = 0; i < cols; i++) {
-                    for (let j = 0; j < rows; j++) {
-                        const char = String.fromCharCode(0x30A0 + Math.floor(Math.sin(i + j + state.time) * 45));
-                        const x = (i - cols / 2) * 16 * state.scale;
-                        const y = (j - rows / 2) * 16 * state.scale;
-                        ctx.fillText(char, x, y);
-                    }
-                }
-                ctx.restore();
-                return;
-            }
-
-            // LOADING RING MODE
-            if (geom.isLoading) {
-                ctx.lineWidth = 10 * state.scale;
-                ctx.beginPath();
-                ctx.arc(0, 0, w * 0.35, state.time * 0.08, state.time * 0.08 + Math.PI * 1.4);
-                ctx.stroke();
-                ctx.restore();
-                return;
-            }
-
-            // BASE ROUNDED CAPSULE EYE PATH
-            ctx.beginPath();
-            const x = -w / 2;
-            const y = -h / 2;
-            ctx.moveTo(x + r, y);
-            ctx.lineTo(x + w - r, y);
-            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-            ctx.lineTo(x + w, y + h - r);
-            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-            ctx.lineTo(x + r, y + h);
-            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-            ctx.lineTo(x, y + r);
-            ctx.quadraticCurveTo(x, y, x + r, y);
-            ctx.closePath();
-            ctx.fill();
-
-            // EYELID MASKING (Top & Bottom squints for emotion expression)
-            if (geom.topCut > 0 || geom.bottomCut > 0) {
-                ctx.shadowBlur = 0; // Clear glow for masks
-                ctx.fillStyle = '#000000'; // Black eyelid overlay
-
-                if (geom.topCut > 0) {
-                    const cutH = h * geom.topCut;
-                    ctx.fillRect(-w * 0.7, -h / 2 - 2, w * 1.4, cutH);
-                }
-                if (geom.bottomCut > 0) {
-                    const cutH = h * geom.bottomCut;
-                    ctx.fillRect(-w * 0.7, h / 2 - cutH + 2, w * 1.4, cutH + 5);
-                }
-            }
-
-            ctx.restore();
-        }
-
-        // Main Animation Render Loop
+        // Main Render Cycle
         function render() {
             state.time += 1;
+            processAutoPlaylist();
 
-            // Clear Background
             ctx.fillStyle = '#000000';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
             const centerX = canvas.width / 2;
             const centerY = canvas.height / 2;
 
-            // Smooth Interpolation for Mouse Tracking Position
             state.currentLookX = lerp(state.currentLookX, state.targetLookX, 0.08);
             state.currentLookY = lerp(state.currentLookY, state.targetLookY, 0.08);
 
-            // Special Animated Behavior Overrides (e.g. Searching Mode)
             let extraOffsetX = 0;
             let extraOffsetY = 0;
             if (state.currentMood === 'searching') {
@@ -1134,19 +1207,19 @@
                 extraOffsetY = state.glitchOffset.y;
             }
 
-            // Auto Blinking Engine Logic
+            // Auto Blink Logic
             const now = Date.now();
             if (state.autoBlink && !state.isBlinking) {
                 if (now - state.lastBlinkTime > state.nextBlinkInterval) {
                     state.isBlinking = true;
                     state.blinkProgress = 0;
                     state.lastBlinkTime = now;
-                    state.nextBlinkInterval = 2000 + Math.random() * 4000; // Random interval 2-6s
+                    state.nextBlinkInterval = 2000 + Math.random() * 4000;
                 }
             }
 
             if (state.isBlinking) {
-                state.blinkProgress += 0.18; // Speed of blink
+                state.blinkProgress += 0.18;
                 if (state.blinkProgress >= 1) {
                     state.blinkProgress = 1;
                     state.isBlinking = false;
@@ -1156,7 +1229,7 @@
                 if (state.blinkProgress < 0) state.blinkProgress = 0;
             }
 
-            // Morph eye geometry towards target parameters (Smooth Spring Transition)
+            // Smooth Interpolation of Eye Morph Geometry
             const keys = ['width', 'height', 'radius', 'topCut', 'bottomCut', 'tilt'];
             ['left', 'right'].forEach(side => {
                 keys.forEach(k => {
@@ -1168,7 +1241,6 @@
                         );
                     }
                 });
-                // Copy boolean flags
                 currentEyeGeometry[side].isHeart = targetEyeGeometry[side].isHeart;
                 currentEyeGeometry[side].isSpiral = targetEyeGeometry[side].isSpiral;
                 currentEyeGeometry[side].isMatrix = targetEyeGeometry[side].isMatrix;
@@ -1176,24 +1248,21 @@
                 currentEyeGeometry[side].isDead = targetEyeGeometry[side].isDead;
             });
 
-            // Calculate Eye Pivot Coordinates
             const halfGap = (state.eyeGap * state.scale) / 2;
             const leftEyeX = centerX - halfGap + state.currentLookX + extraOffsetX;
             const rightEyeX = centerX + halfGap + state.currentLookX + extraOffsetX;
             const eyesY = centerY + state.currentLookY + extraOffsetY;
 
-            // Render Left & Right Vector Eyes
             drawEye(leftEyeX, eyesY, currentEyeGeometry.left, true);
             drawEye(rightEyeX, eyesY, currentEyeGeometry.right, false);
 
-            // Render Overlay Accessories (Eyebrows and Glasses)
             drawEyebrows(leftEyeX, rightEyeX, eyesY);
             drawGlasses(leftEyeX, rightEyeX, eyesY);
 
             requestAnimationFrame(render);
         }
 
-        // Control Panel Slider & Toggle Event Bindings
+        // Bind Control Events for Eyebrows & Glasses Scale
         document.getElementById('toggle-brows').addEventListener('change', (e) => state.showBrows = e.target.checked);
         document.getElementById('slider-brow-y').addEventListener('input', (e) => {
             state.browOffsetY = parseInt(e.target.value);
@@ -1211,10 +1280,18 @@
             state.browLength = parseInt(e.target.value);
             document.getElementById('val-brow-len').innerText = `${state.browLength}px`;
         });
-        document.getElementById('toggle-brow-twitch').addEventListener('change', (e) => state.browTwitch = e.target.checked);
+        document.getElementById('toggle-brow-mood-sync').addEventListener('change', (e) => state.browMoodSync = e.target.checked);
 
-        // Glasses Event Bindings
+        // Bind Glasses Scale & Sliders
         document.getElementById('toggle-glasses').addEventListener('change', (e) => state.showGlasses = e.target.checked);
+        document.getElementById('slider-glasses-scale').addEventListener('input', (e) => {
+            state.glassesScale = parseFloat(e.target.value);
+            document.getElementById('val-glasses-scale').innerText = `${state.glassesScale.toFixed(2)}x`;
+        });
+        document.getElementById('slider-glasses-tilt').addEventListener('input', (e) => {
+            state.glassesTilt = parseInt(e.target.value);
+            document.getElementById('val-glasses-tilt').innerText = `${state.glassesTilt}°`;
+        });
         document.getElementById('slider-lens-opacity').addEventListener('input', (e) => {
             state.lensOpacity = parseFloat(e.target.value);
             document.getElementById('val-lens-opacity').innerText = `${Math.round(state.lensOpacity * 100)}%`;
@@ -1244,39 +1321,26 @@
             document.getElementById('val-glow').innerText = `${state.glowRadius}px`;
         });
 
-        document.getElementById('toggle-autoblink').addEventListener('change', (e) => {
-            state.autoBlink = e.target.checked;
-        });
-
+        document.getElementById('toggle-autoblink').addEventListener('change', (e) => state.autoBlink = e.target.checked);
         document.getElementById('toggle-tracking').addEventListener('change', (e) => {
             state.mouseTracking = e.target.checked;
             if (!e.target.checked) {
-                state.targetLookX = 0;
-                state.targetLookY = 0;
+                state.targetLookX = 0; state.targetLookY = 0;
             }
         });
 
-        // Fullscreen Toggle Button
+        // Fullscreen Toggle
         document.getElementById('btn-fullscreen').addEventListener('click', () => {
             const main = document.querySelector('main');
-            if (!document.fullscreenElement) {
-                main.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
-            } else {
-                document.exitFullscreen();
-            }
+            if (!document.fullscreenElement) main.requestFullscreen().catch(err => alert(`Fullscreen error: ${err.message}`));
+            else document.exitFullscreen();
         });
 
         // GitHub Modal Guide Controls
         const modal = document.getElementById('github-modal');
-        document.getElementById('btn-github-guide').addEventListener('click', () => {
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-        });
-        document.getElementById('close-modal').addEventListener('click', () => {
-            modal.classList.add('opacity-0', 'pointer-events-none');
-        });
-        document.getElementById('btn-close-guide').addEventListener('click', () => {
-            modal.classList.add('opacity-0', 'pointer-events-none');
-        });
+        document.getElementById('btn-github-guide').addEventListener('click', () => modal.classList.remove('opacity-0', 'pointer-events-none'));
+        document.getElementById('close-modal').addEventListener('click', () => modal.classList.add('opacity-0', 'pointer-events-none'));
+        document.getElementById('btn-close-guide').addEventListener('click', () => modal.classList.add('opacity-0', 'pointer-events-none'));
 
         // Start render loop on window load
         window.onload = function() {
